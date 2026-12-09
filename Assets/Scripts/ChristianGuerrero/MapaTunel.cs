@@ -17,6 +17,8 @@ public sealed class MapaTunel : MonoBehaviour
     [SerializeField] private Texture2D exploradorPaso = null;
     [SerializeField] private Texture2D texturaPared = null;
 
+    [SerializeField] private Material materialSinLuz = null;
+
     private Sprite cuadrado;
     private Sprite cono;
     private Sprite piedra;
@@ -171,6 +173,8 @@ public sealed class MapaTunel : MonoBehaviour
         figura.transform.localScale = new Vector3(tamano.x, tamano.y, 1);
         SpriteRenderer dibujo = figura.AddComponent<SpriteRenderer>();
         dibujo.sprite = sprite;
+        if (materialSinLuz != null)
+            dibujo.sharedMaterial = materialSinLuz;
         dibujo.color = color;
         dibujo.sortingOrder = orden;
         return dibujo;

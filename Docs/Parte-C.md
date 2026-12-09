@@ -18,4 +18,3 @@ Abre `Assets/Scenes/Tunel.unity` y pulsa **Play**. Usa WASD o las flechas, sigue
 4. Incluye menú, niveles y escena final en el perfil de compilación. En el Inspector de `NivelTunel`, ajusta `Escena Final` y `Escena Menu` si el grupo usa nombres distintos de `Final` y `MenuPrincipal`. Para cerrar la integración, prueba Continuar después de salir del ejecutable, con archivo correcto, sin archivo y con JSON dañado. Prueba la derrota, la salida con la lente, el resumen final y la compilación Windows en un equipo sin Unity.
 
 Gráficos del explorador y las piezas del entorno de Kenney, de los paquetes ya importados en `Assets/Arte`.
-
