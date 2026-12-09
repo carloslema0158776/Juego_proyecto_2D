@@ -64,6 +64,9 @@ public sealed class NivelTunel : MonoBehaviour
             siguientePaso = Time.time + 0.33f;
         }
 
+        foreach (DronTunel dron in mapa.Drones)
+            dron.Patrullar(mapa.Jugador.position, audioFaro);
+
         foreach (Foco foco in mapa.Focos)
         {
             // Durante la reaparición solo se actualiza la animación de los focos.

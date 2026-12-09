@@ -23,6 +23,7 @@ public sealed class MapaTunel : MonoBehaviour
     private Sprite cono;
     private Sprite piedra;
 
+    public List<DronTunel> Drones { get; } = new List<DronTunel>();
     public List<Foco> Focos { get; } = new List<Foco>();
     public Vector2[] Refugios { get; } = new Vector2[Pasillos];
     public Rigidbody2D Jugador { get; private set; }
@@ -154,7 +155,18 @@ public sealed class MapaTunel : MonoBehaviour
             foco = fijo;
         }
 
-        Figura("Lámpara", posicion, new Vector2(0.65f, 0.44f), Dorado, 6, cuadrado);
+        var lampara = Figura("Lámpara", posicion, new Vector2(0.65f, 0.44f), Dorado, 6, cuadrado);
+        lampara.transform.SetParent(soporte.transform, true);
+        if (gira)
+        {
+            Drones.Add(soporte.AddComponent<DronTunel>());
+            for (int lado = -1; lado <= 1; lado += 2)
+            {
+                var rotor = Figura("Rotor", posicion + Vector2.right * lado * 0.52f,
+                    new Vector2(0.55f, 0.14f), Turquesa, 7, cuadrado);
+                rotor.transform.SetParent(soporte.transform, true);
+            }
+        }
         SpriteRenderer haz = Figura("Haz", posicion, Vector2.one, Dorado, 1, cono);
         haz.transform.SetParent(soporte.transform, true);
         foco.Preparar(haz);
