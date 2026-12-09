@@ -26,6 +26,10 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite corazonLleno;
     [SerializeField] private Sprite corazonVacio;
 
+    [SerializeField] private SpriteRenderer[] monedas;
+    [SerializeField] private Sprite iconoMoneda;
+
+    private int monedasRecogidas;
     private bool[] golpesDeTrampa;
     private int maxCorazones = 3;
     private SpriteRenderer spriteExplorador;
@@ -74,6 +78,7 @@ public sealed class Estacion : MonoBehaviour
 
     private void Update()
     {
+        AnimarMonedas(Time.timeSinceLevelLoad);
         Keyboard teclado = Keyboard.current;
         if (teclado == null)
             return;
@@ -131,6 +136,7 @@ public sealed class Estacion : MonoBehaviour
         posicion = Avanzar(posicion, Vector2.right * avance.x);
         posicion = Avanzar(posicion, Vector2.up * avance.y);
         explorador.position = posicion;
+        RecogerMonedas();
         Animar((posicion - origen).sqrMagnitude > 0.000001f, horizontal);
     }
 
@@ -145,6 +151,37 @@ public sealed class Estacion : MonoBehaviour
             distancia = Mathf.Max(0f, contacto.distance - .015f);
 
         return origen + avance.normalized * distancia;
+    }
+
+    private void AnimarMonedas(float segundos)
+    {
+        for (int i = 0; i < monedas.Length; i++)
+        {
+            SpriteRenderer moneda = monedas[i];
+            if (!moneda.enabled)
+                continue;
+
+            Vector3 escala = moneda.transform.localScale;
+            float giro = Mathf.Abs(Mathf.Cos(segundos * 5.5f + i * .6f));
+            escala.x = escala.y * Mathf.Lerp(.18f, 1f, giro);
+            moneda.transform.localScale = escala;
+        }
+    }
+
+    private void RecogerMonedas()
+    {
+        foreach (SpriteRenderer moneda in monedas)
+        {
+            if (!moneda.enabled)
+                continue;
+
+            Vector2 distancia = explorador.position - moneda.transform.position;
+            if (distancia.sqrMagnitude > .48f * .48f)
+                continue;
+
+            moneda.enabled = false;
+            monedasRecogidas++;
+        }
     }
 
     private void Animar(bool caminando, float horizontal)
@@ -312,10 +349,12 @@ public sealed class Estacion : MonoBehaviour
         if (leerVidas == null && Screen.width >= 620)
         {
             var datos = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight };
-            GUI.Label(new Rect(panel.xMax - 190, 47, 176, 22), $"Puntos {puntosLocales}", datos);
+            GUI.Label(new Rect(panel.xMax - 270, 47, 174, 22), $"Puntos {puntosLocales}", datos);
         }
 
         DibujarCorazones(panel);
+        DibujarIcono(iconoMoneda, new Rect(panel.xMax - 79, 47, 22, 22));
+        GUI.Label(new Rect(panel.xMax - 52, 47, 40, 22), monedasRecogidas.ToString());
 
         Camera camara = Camera.main;
         if (camara == null)
@@ -344,12 +383,17 @@ public sealed class Estacion : MonoBehaviour
         for (int i = 0; i < maxCorazones; i++)
         {
             Sprite corazon = i < vidas ? corazonLleno : corazonVacio;
-            Texture2D textura = corazon.texture;
-            Rect recorte = corazon.textureRect;
-            var uv = new Rect(recorte.x / textura.width, recorte.y / textura.height,
-                recorte.width / textura.width, recorte.height / textura.height);
             float x = panel.xMax - 12f - maxCorazones * espacio + i * espacio;
-            GUI.DrawTextureWithTexCoords(new Rect(x, 21f, tamano, tamano), textura, uv);
+            DibujarIcono(corazon, new Rect(x, 21f, tamano, tamano));
         }
+    }
+
+    private static void DibujarIcono(Sprite icono, Rect sitio)
+    {
+        Texture2D textura = icono.texture;
+        Rect recorte = icono.textureRect;
+        var uv = new Rect(recorte.x / textura.width, recorte.y / textura.height,
+            recorte.width / textura.width, recorte.height / textura.height);
+        GUI.DrawTextureWithTexCoords(sitio, textura, uv);
     }
 }
