@@ -16,6 +16,8 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private float velocidad = 2.8f;
 
     [SerializeField] private GameObject compuerta;
+    [SerializeField] private GameObject compuertaEnergia;
+    [SerializeField] private GameObject compuertaGaleria;
     [SerializeField] private Sprite reposo;
     [SerializeField] private Sprite pasoUno;
     [SerializeField] private Sprite pasoDos;
@@ -23,10 +25,10 @@ public sealed class Estacion : MonoBehaviour
     private SpriteRenderer spriteExplorador;
     private float tiempoCaminar;
 
-    private readonly int[][] secuencias = { new[] { 0, 1, 2 }, new[] { 2, 1, 0 }, new[] { 1, 0, 2 } };
     private Inventario inventario = new();
     private Estado estado;
-    private int ronda;
+    private Camera camara;
+    private float finVentana;
     private int paso;
     private int vidasLocales = 3;
     private int puntosLocales;
@@ -55,9 +57,12 @@ public sealed class Estacion : MonoBehaviour
         reposo.texture.filterMode = FilterMode.Point;
         pasoUno.texture.filterMode = FilterMode.Point;
         pasoDos.texture.filterMode = FilterMode.Point;
-        Camera camara = Camera.main;
+        camara = Camera.main;
         if (camara != null)
-            camara.orthographicSize = Mathf.Max(9.7f, 14.3f / camara.aspect);
+        {
+            camara.orthographicSize = 6.3f;
+            SeguirExplorador();
+        }
     }
 
     private void Update()
@@ -71,14 +76,14 @@ public sealed class Estacion : MonoBehaviour
             case Estado.Esperando:
             case Estado.SecuenciaEnCurso:
                 Mover(teclado);
-                if (paso > 0 && !interruptores[secuencias[ronda][paso - 1]].Activo)
-                    Fallar("Se agotó el tiempo del interruptor central.");
-                else if (teclado.eKey.wasPressedThisFrame)
+                if (teclado.eKey.wasPressedThisFrame)
                     PulsarInterruptor();
                 break;
             case Estado.Resuelta:
                 Mover(teclado);
-                if (teclado.eKey.wasPressedThisFrame && Cerca(pieza.transform))
+                if (!interruptores[2].Activo)
+                    PerderVentana();
+                else if (teclado.eKey.wasPressedThisFrame && Cerca(pieza.transform))
                     RecogerPieza();
                 break;
             case Estado.Derrota:
@@ -88,6 +93,18 @@ public sealed class Estacion : MonoBehaviour
                     SceneManager.LoadScene(gameObject.scene.name);
                 break;
         }
+    }
+
+    private void LateUpdate()
+    {
+        if (camara != null)
+            SeguirExplorador();
+    }
+
+    private void SeguirExplorador()
+    {
+        Vector3 posicion = explorador.position;
+        camara.transform.position = new Vector3(posicion.x, posicion.y + 1f, camara.transform.position.z);
     }
 
     private void Mover(Keyboard teclado)
@@ -116,9 +133,7 @@ public sealed class Estacion : MonoBehaviour
         if (contacto.collider != null)
             distancia = Mathf.Max(0f, contacto.distance - .015f);
 
-        Vector2 destino = origen + avance.normalized * distancia;
-        destino.y = Mathf.Max(-7.12f, destino.y);
-        return destino;
+        return origen + avance.normalized * distancia;
     }
 
     private void Animar(bool caminando, float horizontal)
@@ -138,67 +153,52 @@ public sealed class Estacion : MonoBehaviour
 
     private void PulsarInterruptor()
     {
-        for (int indice = 0; indice < interruptores.Length; indice++)
+        if (!Cerca(interruptores[paso].transform))
         {
-            if (!Cerca(interruptores[indice].transform))
-                continue;
-
-            if (indice != secuencias[ronda][paso])
-            {
-                Fallar("Orden incorrecto. Repite la secuencia.");
-                return;
-            }
-
-            interruptores[indice].Activar();
-            indicadores[indice].color = new Color(.42f, 1f, .66f);
-            paso++;
-            estado = Estado.SecuenciaEnCurso;
-            aviso = "Interruptor " + (indice + 1) + " activado.";
-
-            if (paso == secuencias[ronda].Length)
-            {
-                ronda++;
-                ReiniciarInterruptores();
-                if (ronda == secuencias.Length)
-                {
-                    estado = Estado.Resuelta;
-                    compuerta.SetActive(false);
-                    pieza.gameObject.SetActive(true);
-                    aviso = "Cámara abierta. Recoge la bobina.";
-                }
-                else
-                {
-                    estado = Estado.Esperando;
-                    aviso = "Secuencia completada. Sigue con la próxima.";
-                }
-            }
-
+            aviso = "Acércate al interruptor indicado y pulsa E.";
             return;
         }
 
-        aviso = "Acércate a un interruptor para activarlo.";
+        Interruptor interruptor = interruptores[paso];
+        interruptor.Activar();
+        indicadores[paso].color = new Color(.42f, 1f, .66f);
+        paso++;
+        estado = Estado.SecuenciaEnCurso;
+
+        switch (paso)
+        {
+            case 1:
+                compuertaEnergia.SetActive(false);
+                aviso = "Energía restaurada. Sigue el ramal oeste.";
+                break;
+            case 2:
+                compuertaGaleria.SetActive(false);
+                aviso = "Galería abierta. Cruza el paso superior hacia el este.";
+                break;
+            case 3:
+                finVentana = Time.time + ((InterruptorMomentaneo)interruptor).Segundos;
+                compuerta.SetActive(false);
+                pieza.gameObject.SetActive(true);
+                estado = Estado.Resuelta;
+                aviso = "Avanza por la derecha y recoge la bobina con E.";
+                break;
+        }
     }
 
-    private void Fallar(string mensaje)
+    private void PerderVentana()
     {
         if (perderVida != null)
             perderVida();
         else
             vidasLocales--;
 
-        ReiniciarInterruptores();
-        estado = Vidas <= 0 ? Estado.Derrota : Estado.Esperando;
-        aviso = mensaje;
-    }
-
-    private void ReiniciarInterruptores()
-    {
-        paso = 0;
-        for (int indice = 0; indice < interruptores.Length; indice++)
-        {
-            interruptores[indice].Reiniciar();
-            indicadores[indice].color = Color.white;
-        }
+        paso = 2;
+        indicadores[paso].color = Color.white;
+        explorador.position = interruptores[paso].transform.position + Vector3.left * 1.4f;
+        compuerta.SetActive(true);
+        pieza.gameObject.SetActive(false);
+        estado = Vidas <= 0 ? Estado.Derrota : Estado.SecuenciaEnCurso;
+        aviso = "Se cerró la compuerta. Vuelve a probar el interruptor.";
     }
 
     private void RecogerPieza()
@@ -238,8 +238,16 @@ public sealed class Estacion : MonoBehaviour
         string progreso = "WASD / Flechas · Mover     E · Interactuar";
         if (estado == Estado.Esperando || estado == Estado.SecuenciaEnCurso)
         {
-            int[] orden = secuencias[ronda];
-            progreso = $"Circuito {ronda + 1}/{secuencias.Length}   ·   {orden[0] + 1} → {orden[1] + 1} → {orden[2] + 1}   ·   Paso {paso}/3";
+            progreso = paso switch
+            {
+                0 => "1 / 3   ·   Desciende hasta la sala de energía",
+                1 => "2 / 3   ·   Recorre la galería oeste",
+                _ => "3 / 3   ·   Llega a la sala de bombas"
+            };
+        }
+        else if (estado == Estado.Resuelta)
+        {
+            progreso = $"Compuerta abierta   ·   {Mathf.CeilToInt(Mathf.Max(0f, finVentana - Time.time))} s";
         }
         else if (estado == Estado.Derrota)
         {
@@ -270,6 +278,9 @@ public sealed class Estacion : MonoBehaviour
         for (int indice = 0; indice < interruptores.Length; indice++)
         {
             Vector3 marca = camara.WorldToScreenPoint(interruptores[indice].transform.position + Vector3.up * .74f);
+            if (marca.x < 0f || marca.x > Screen.width || marca.y < 0f || marca.y > Screen.height - 100f)
+                continue;
+
             var placa = new Rect(marca.x - 12, Screen.height - marca.y - 12, 24, 24);
             GUI.color = new Color(.06f, .10f, .16f, .95f);
             GUI.DrawTexture(placa, Texture2D.whiteTexture);
