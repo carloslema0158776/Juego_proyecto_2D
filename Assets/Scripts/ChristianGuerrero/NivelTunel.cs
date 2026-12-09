@@ -233,7 +233,8 @@ public sealed class NivelTunel : MonoBehaviour
 
         if (partida == null && GUI.Button(new Rect(280, 302, 170, 44), "Reintentar"))
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        if (Derrota && partida != null && Application.CanStreamedLevelBeLoaded(escenaMenu) &&
+        bool volverAlSelector = Derrota || (completado && !Application.CanStreamedLevelBeLoaded(escenaFinal));
+        if (volverAlSelector && Application.CanStreamedLevelBeLoaded(escenaMenu) &&
             GUI.Button(new Rect(280, 302, 170, 44), "Volver al menú"))
             SceneManager.LoadScene(escenaMenu);
         if (completado && partida != null && Application.CanStreamedLevelBeLoaded(escenaFinal) &&
