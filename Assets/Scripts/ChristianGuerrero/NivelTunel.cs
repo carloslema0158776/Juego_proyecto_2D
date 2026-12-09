@@ -22,11 +22,12 @@ public sealed class NivelTunel : MonoBehaviour
     private float tiempo;
     private float hastaAviso;
     private string aviso = "";
+    private int monedas;
     private bool recogida;
     private bool completado;
     private bool Derrota => Vidas <= 0;
     private int Vidas => partida?.Vidas ?? vidasPractica;
-    private int Puntaje => partida?.Puntaje ?? (recogida ? PiezaTunel.Puntos : 0);
+    private int Puntaje => partida?.Puntaje ?? (monedas * 10 + (recogida ? PiezaTunel.Puntos : 0));
 
     private void Start()
     {
@@ -46,6 +47,12 @@ public sealed class NivelTunel : MonoBehaviour
         audioFaro.Ambiente(new float[] { 0.5f, 0.75f, 0.6f, 0.67f }, 1.15f);
         recogida = partida?.TieneObjeto(PiezaTunel.Id) ?? false;
         mapa.Pieza.gameObject.SetActive(!recogida);
+        foreach (MonedaTunel moneda in mapa.Monedas)
+            if (partida?.TieneObjeto(moneda.Id) == true)
+            {
+                moneda.gameObject.SetActive(false);
+                monedas++;
+            }
         MoverCamara();
     }
 
@@ -77,6 +84,16 @@ public sealed class NivelTunel : MonoBehaviour
 
         if (Derrota)
             return;
+        foreach (MonedaTunel moneda in mapa.Monedas)
+        {
+            if (!moneda.gameObject.activeSelf || Vector2.Distance(mapa.Jugador.position, moneda.transform.position) > 0.82f)
+                continue;
+            moneda.gameObject.SetActive(false);
+            monedas++;
+            partida?.RegistrarObjeto(moneda.Id, 10);
+            audioFaro.Moneda();
+        }
+
         if (!recogida && Vector2.Distance(mapa.Jugador.position, mapa.Pieza.transform.position) < 1.05f)
         {
             recogida = true;
@@ -197,7 +214,7 @@ public sealed class NivelTunel : MonoBehaviour
             partida == null ? $"Práctica   ·   Vidas {Vidas}   ·   Puntos {Puntaje}" : "El faro de la quebrada",
             16, Color.white);
         Panel(new Rect(718, 18, 222, 80));
-        Texto(new Rect(734, 28, 183, 30), $"Refugio {refugioActual + 1} / {MapaTunel.Pasillos}", 21, Color.white);
+        Texto(new Rect(734, 28, 183, 30), $"Refugio {refugioActual + 1}  ·  ◈ {monedas}", 21, Color.white);
         Texto(new Rect(734, 62, 183, 24), recogida ? "Lente recuperada" : "Busca la lente dorada", 15, Color.white);
 
         Panel(new Rect(20, 474, 920, 46));

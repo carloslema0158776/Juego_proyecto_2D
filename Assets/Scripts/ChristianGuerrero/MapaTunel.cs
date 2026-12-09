@@ -23,6 +23,7 @@ public sealed class MapaTunel : MonoBehaviour
     private Sprite cono;
     private Sprite piedra;
 
+    public List<MonedaTunel> Monedas { get; } = new List<MonedaTunel>();
     public List<DronTunel> Drones { get; } = new List<DronTunel>();
     public List<Foco> Focos { get; } = new List<Foco>();
     public Vector2[] Refugios { get; } = new Vector2[Pasillos];
@@ -125,6 +126,13 @@ public sealed class MapaTunel : MonoBehaviour
             float x = 14f + tramo * 19f + (pasillo % 3 - 1) * 1.2f;
             float lado = (tramo + pasillo) % 2 == 0 ? 1f : -1f;
             Vector2 puesto = new Vector2(x, y + lado * 3.65f);
+            Vector2 lugarMoneda = new Vector2(x + 5, y - lado);
+            var moneda = Figura($"moneda-{pasillo + 1}-{tramo + 1}", lugarMoneda,
+                Vector2.one, Dorado, 7, cuadrado);
+            var brillo = Figura("Grabado", lugarMoneda, new Vector2(0.18f, 0.55f),
+                new Color32(177, 103, 32, 255), 8, cuadrado);
+            brillo.transform.SetParent(moneda.transform, true);
+            Monedas.Add(moneda.gameObject.AddComponent<MonedaTunel>());
             bool gira = pasillo > 0 && (tramo + pasillo) % 3 != 0;
             CrearFoco(puesto, -90f * lado, gira);
 
