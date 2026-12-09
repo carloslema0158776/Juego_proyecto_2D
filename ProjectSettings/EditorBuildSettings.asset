@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Tunel.unity
     guid: bb705b77ce054753801ca544d64a77b2
+  - enabled: 1
+    path: Assets/Scenes/Estacion.unity
+    guid: 654cbfdc58a84b29a87e76b5a652000c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
