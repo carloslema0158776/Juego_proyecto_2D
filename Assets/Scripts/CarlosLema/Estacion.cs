@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Controla el recorrido, las secuencias y la recompensa de la estación.
+// Controla los interruptores, las trampas y la recompensa de la estación. Autor: Carlos Lema.
 public sealed class Estacion : MonoBehaviour
 {
     private enum Estado { Esperando, SecuenciaEnCurso, Resuelta, Derrota, Completada }
@@ -22,6 +22,12 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite pasoUno;
     [SerializeField] private Sprite pasoDos;
 
+    [SerializeField] private SpriteRenderer[] trampas;
+    [SerializeField] private Sprite corazonLleno;
+    [SerializeField] private Sprite corazonVacio;
+
+    private bool[] golpesDeTrampa;
+    private int maxCorazones = 3;
     private SpriteRenderer spriteExplorador;
     private float tiempoCaminar;
 
@@ -53,6 +59,7 @@ public sealed class Estacion : MonoBehaviour
 
     private void Start()
     {
+        golpesDeTrampa = new bool[trampas.Length];
         spriteExplorador = explorador.GetComponent<SpriteRenderer>();
         reposo.texture.filterMode = FilterMode.Point;
         pasoUno.texture.filterMode = FilterMode.Point;
@@ -76,11 +83,15 @@ public sealed class Estacion : MonoBehaviour
             case Estado.Esperando:
             case Estado.SecuenciaEnCurso:
                 Mover(teclado);
-                if (teclado.eKey.wasPressedThisFrame)
+                ActualizarTrampas(Time.timeSinceLevelLoad);
+                if (estado != Estado.Derrota && teclado.eKey.wasPressedThisFrame)
                     PulsarInterruptor();
                 break;
             case Estado.Resuelta:
                 Mover(teclado);
+                ActualizarTrampas(Time.timeSinceLevelLoad);
+                if (estado == Estado.Derrota)
+                    break;
                 if (!interruptores[2].Activo)
                     PerderVentana();
                 else if (teclado.eKey.wasPressedThisFrame && Cerca(pieza.transform))
@@ -185,12 +196,46 @@ public sealed class Estacion : MonoBehaviour
         }
     }
 
-    private void PerderVentana()
+    private void QuitarVida()
     {
         if (perderVida != null)
             perderVida();
         else
-            vidasLocales--;
+            vidasLocales = Mathf.Max(0, vidasLocales - 1);
+
+        if (Vidas <= 0)
+            estado = Estado.Derrota;
+    }
+
+    private void ActualizarTrampas(float segundos)
+    {
+        for (int i = 0; i < trampas.Length; i++)
+        {
+            SpriteRenderer pinchos = trampas[i];
+            float fase = Mathf.Repeat(segundos + i * 1.5f, 4.2f);
+            bool avisoDeTrampa = fase >= 2.35f;
+            bool activa = fase >= 3.1f;
+            pinchos.enabled = avisoDeTrampa;
+            pinchos.color = activa ? new Color(1f, .30f, .25f) : new Color(1f, .83f, .22f);
+
+            bool dentro = ((Vector2)(explorador.position - pinchos.transform.position)).sqrMagnitude < 1f;
+            if (!dentro)
+                golpesDeTrampa[i] = false;
+
+            if (dentro && activa && !golpesDeTrampa[i])
+            {
+                golpesDeTrampa[i] = true;
+                QuitarVida();
+                aviso = "Los pinchos te quitaron un corazón. Rodéalos o espera a que bajen.";
+                if (estado == Estado.Derrota)
+                    return;
+            }
+        }
+    }
+
+    private void PerderVentana()
+    {
+        QuitarVida();
 
         paso = 2;
         indicadores[paso].color = Color.white;
@@ -267,8 +312,10 @@ public sealed class Estacion : MonoBehaviour
         if (leerVidas == null && Screen.width >= 620)
         {
             var datos = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight };
-            GUI.Label(new Rect(panel.xMax - 190, 20, 176, 26), $"Vidas {Vidas}   ·   Puntos {puntosLocales}", datos);
+            GUI.Label(new Rect(panel.xMax - 190, 47, 176, 22), $"Puntos {puntosLocales}", datos);
         }
+
+        DibujarCorazones(panel);
 
         Camera camara = Camera.main;
         if (camara == null)
@@ -286,6 +333,23 @@ public sealed class Estacion : MonoBehaviour
             GUI.DrawTexture(placa, Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.Label(placa, (indice + 1).ToString(), numero);
+        }
+    }
+    private void DibujarCorazones(Rect panel)
+    {
+        int vidas = Vidas;
+        maxCorazones = Mathf.Max(maxCorazones, vidas);
+        const float tamano = 22f;
+        const float espacio = 26f;
+        for (int i = 0; i < maxCorazones; i++)
+        {
+            Sprite corazon = i < vidas ? corazonLleno : corazonVacio;
+            Texture2D textura = corazon.texture;
+            Rect recorte = corazon.textureRect;
+            var uv = new Rect(recorte.x / textura.width, recorte.y / textura.height,
+                recorte.width / textura.width, recorte.height / textura.height);
+            float x = panel.xMax - 12f - maxCorazones * espacio + i * espacio;
+            GUI.DrawTextureWithTexCoords(new Rect(x, 21f, tamano, tamano), textura, uv);
         }
     }
 }
