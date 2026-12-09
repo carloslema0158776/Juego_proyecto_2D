@@ -96,6 +96,17 @@ public sealed class MapaTunel : MonoBehaviour
                 new Color32(66, 117, 127, 255), -4, cuadrado);
         }
 
+        for (int x = 8; x < Largo; x += 16)
+        {
+            Vector2 baseTubo = new Vector2(x, y + 3.65f);
+            Figura("Conducto de cobre", baseTubo, new Vector2(9, 0.18f),
+                new Color32(129, 87, 66, 255), -3, cuadrado);
+            Figura("Junta de presión", baseTubo, new Vector2(0.32f, 0.35f), Muro, -2, cuadrado);
+            for (int rejilla = 0; rejilla < 5; rejilla++)
+                Figura("Rejilla", new Vector2(x + rejilla * 0.24f, y - 3.1f),
+                    new Vector2(0.12f, 0.68f), Fondo, -3, cuadrado);
+        }
+
         Refugios[pasillo] = new Vector2(haciaDerecha ? 3 : Largo - 3, y);
         Figura("Refugio", Refugios[pasillo], new Vector2(3.3f, 2.2f), new Color32(25, 91, 89, 255), -3, cuadrado);
         Figura("Baliza", Refugios[pasillo] + Vector2.up, new Vector2(3.3f, 0.14f), Turquesa, -2, cuadrado);
