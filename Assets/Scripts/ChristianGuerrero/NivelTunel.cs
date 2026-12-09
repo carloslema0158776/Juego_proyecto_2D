@@ -11,6 +11,8 @@ public sealed class NivelTunel : MonoBehaviour
     [SerializeField] private string escenaMenu = "MenuPrincipal";
     [SerializeField, Min(1)] private int vidasDePractica = 3;
 
+    private AudioFaro audioFaro;
+    private float siguientePaso;
     private MapaTunel mapa;
     private IEstadoPartida partida;
     private Vector2 movimiento;
@@ -40,6 +42,8 @@ public sealed class NivelTunel : MonoBehaviour
         vidasPractica = vidasDePractica;
         mapa = GetComponent<MapaTunel>();
         mapa.Construir();
+        audioFaro = gameObject.AddComponent<AudioFaro>();
+        audioFaro.Ambiente(new float[] { 0.5f, 0.75f, 0.6f, 0.67f }, 1.15f);
         recogida = partida?.TieneObjeto(PiezaTunel.Id) ?? false;
         mapa.Pieza.gameObject.SetActive(!recogida);
         MoverCamara();
@@ -54,6 +58,11 @@ public sealed class NivelTunel : MonoBehaviour
         tiempo += Time.deltaTime;
         LeerMovimiento();
         RevisarRefugio();
+        if (movimiento != Vector2.zero && mapa.Jugador.linearVelocity.sqrMagnitude > 0.2f && Time.time >= siguientePaso)
+        {
+            audioFaro.Paso();
+            siguientePaso = Time.time + 0.33f;
+        }
 
         foreach (Foco foco in mapa.Focos)
         {
@@ -139,6 +148,7 @@ public sealed class NivelTunel : MonoBehaviour
         movimiento = Vector2.zero;
         mapa.Jugador.linearVelocity = Vector2.zero;
         mapa.Jugador.position = mapa.Refugios[refugioActual];
+        audioFaro.Alarma();
         reaparicion = Time.time + 1.3f;
         Avisar("Te detectaron. Volviste al último refugio.");
     }
