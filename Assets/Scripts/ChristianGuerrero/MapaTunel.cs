@@ -13,9 +13,9 @@ public sealed class MapaTunel : MonoBehaviour
     private static readonly Color Turquesa = new Color32(75, 240, 208, 255);
     private static readonly Color Dorado = new Color32(255, 211, 96, 255);
 
-    [SerializeField] private Texture2D explorador;
-    [SerializeField] private Texture2D exploradorPaso;
-    [SerializeField] private Texture2D texturaPared;
+    [SerializeField] private Texture2D explorador = null;
+    [SerializeField] private Texture2D exploradorPaso = null;
+    [SerializeField] private Texture2D texturaPared = null;
 
     private Sprite cuadrado;
     private Sprite cono;

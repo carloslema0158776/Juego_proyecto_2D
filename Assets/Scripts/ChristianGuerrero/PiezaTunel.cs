@@ -6,7 +6,7 @@ public sealed class PiezaTunel : MonoBehaviour
     public const string Id = "lente-del-faro";
     public const int Puntos = 300;
 
-    public void Recoger(IEstadoTunel estado)
+    public void Recoger(IEstadoPartida estado)
     {
         if (estado != null && !estado.TieneObjeto(Id))
             estado.RegistrarObjeto(Id, Puntos);

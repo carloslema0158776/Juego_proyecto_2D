@@ -12,7 +12,7 @@ public sealed class NivelTunel : MonoBehaviour
     [SerializeField, Min(1)] private int vidasDePractica = 3;
 
     private MapaTunel mapa;
-    private IEstadoTunel partida;
+    private IEstadoPartida partida;
     private Vector2 movimiento;
     private int refugioActual;
     private int vidasPractica;
@@ -28,9 +28,9 @@ public sealed class NivelTunel : MonoBehaviour
 
     private void Start()
     {
-        foreach (MonoBehaviour componente in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+        foreach (MonoBehaviour componente in FindObjectsByType<MonoBehaviour>())
         {
-            if (componente is IEstadoTunel estado)
+            if (componente is IEstadoPartida estado)
             {
                 partida = estado;
                 break;

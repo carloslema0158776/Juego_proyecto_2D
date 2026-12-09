@@ -43,7 +43,12 @@ public static class GuardadoPartida
         datos = null;
         try
         {
-            DatosPartida leida = JsonUtility.FromJson<DatosPartida>(File.ReadAllText(Ruta));
+            var leida = new DatosPartida(null, -1, -1, -1f, new List<string>())
+            {
+                version = 0,
+                objetos = null
+            };
+            JsonUtility.FromJsonOverwrite(File.ReadAllText(Ruta), leida);
             if (!Validar(leida, out mensaje))
                 return false;
             datos = leida;
