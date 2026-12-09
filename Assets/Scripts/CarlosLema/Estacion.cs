@@ -15,6 +15,14 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private string siguienteEscena = "Tunel";
     [SerializeField] private float velocidad = 2.8f;
 
+    [SerializeField] private GameObject compuerta;
+    [SerializeField] private Sprite reposo;
+    [SerializeField] private Sprite pasoUno;
+    [SerializeField] private Sprite pasoDos;
+
+    private SpriteRenderer spriteExplorador;
+    private float tiempoCaminar;
+
     private readonly int[][] secuencias = { new[] { 0, 1, 2 }, new[] { 2, 1, 0 }, new[] { 1, 0, 2 } };
     private Inventario inventario = new();
     private Estado estado;
@@ -22,7 +30,7 @@ public sealed class Estacion : MonoBehaviour
     private int paso;
     private int vidasLocales = 3;
     private int puntosLocales;
-    private string aviso = "";
+    private string aviso = "WASD o flechas para moverte · E junto al interruptor";
     private Func<int> leerVidas;
     private Action perderVida;
     private Action<int> sumarPuntos;
@@ -43,9 +51,13 @@ public sealed class Estacion : MonoBehaviour
 
     private void Start()
     {
+        spriteExplorador = explorador.GetComponent<SpriteRenderer>();
+        reposo.texture.filterMode = FilterMode.Point;
+        pasoUno.texture.filterMode = FilterMode.Point;
+        pasoDos.texture.filterMode = FilterMode.Point;
         Camera camara = Camera.main;
         if (camara != null)
-            camara.orthographicSize = Mathf.Max(5f, 8f / camara.aspect);
+            camara.orthographicSize = Mathf.Max(9.7f, 14.3f / camara.aspect);
     }
 
     private void Update()
@@ -71,6 +83,7 @@ public sealed class Estacion : MonoBehaviour
                 break;
             case Estado.Derrota:
             case Estado.Completada:
+                Animar(false, 0f);
                 if (leerVidas == null && teclado.rKey.wasPressedThisFrame)
                     SceneManager.LoadScene(gameObject.scene.name);
                 break;
@@ -83,11 +96,39 @@ public sealed class Estacion : MonoBehaviour
             - (teclado.aKey.isPressed || teclado.leftArrowKey.isPressed ? 1 : 0);
         float vertical = (teclado.wKey.isPressed || teclado.upArrowKey.isPressed ? 1 : 0)
             - (teclado.sKey.isPressed || teclado.downArrowKey.isPressed ? 1 : 0);
-        Vector3 direccion = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
-        Vector3 posicion = explorador.position + direccion * velocidad * Time.deltaTime;
-        posicion.x = Mathf.Clamp(posicion.x, -7f, 7f);
-        posicion.y = Mathf.Clamp(posicion.y, -3.65f, 2.5f);
+        Vector2 direccion = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
+        Vector2 origen = explorador.position;
+        Vector2 posicion = origen;
+        Vector2 avance = direccion * velocidad * Time.deltaTime;
+        posicion = Avanzar(posicion, Vector2.right * avance.x);
+        posicion = Avanzar(posicion, Vector2.up * avance.y);
         explorador.position = posicion;
+        Animar((posicion - origen).sqrMagnitude > 0.000001f, horizontal);
+    }
+
+    private Vector2 Avanzar(Vector2 origen, Vector2 avance)
+    {
+        float distancia = avance.magnitude;
+        if (distancia == 0f)
+            return origen;
+
+        RaycastHit2D contacto = Physics2D.CircleCast(origen, .26f, avance / distancia, distancia);
+        if (contacto.collider != null)
+            distancia = Mathf.Max(0f, contacto.distance - .015f);
+
+        Vector2 destino = origen + avance.normalized * distancia;
+        destino.y = Mathf.Max(-7.12f, destino.y);
+        return destino;
+    }
+
+    private void Animar(bool caminando, float horizontal)
+    {
+        if (horizontal != 0f)
+            spriteExplorador.flipX = horizontal < 0f;
+
+        tiempoCaminar = caminando ? tiempoCaminar + Time.deltaTime : 0f;
+        spriteExplorador.sprite = !caminando ? reposo
+            : Mathf.FloorToInt(tiempoCaminar * 9f) % 2 == 0 ? pasoUno : pasoDos;
     }
 
     private bool Cerca(Transform objeto)
@@ -109,7 +150,7 @@ public sealed class Estacion : MonoBehaviour
             }
 
             interruptores[indice].Activar();
-            indicadores[indice].color = Color.green;
+            indicadores[indice].color = new Color(.42f, 1f, .66f);
             paso++;
             estado = Estado.SecuenciaEnCurso;
             aviso = "Interruptor " + (indice + 1) + " activado.";
@@ -121,6 +162,7 @@ public sealed class Estacion : MonoBehaviour
                 if (ronda == secuencias.Length)
                 {
                     estado = Estado.Resuelta;
+                    compuerta.SetActive(false);
                     pieza.gameObject.SetActive(true);
                     aviso = "Cámara abierta. Recoge la bobina.";
                 }
@@ -184,29 +226,55 @@ public sealed class Estacion : MonoBehaviour
 
     private void OnGUI()
     {
-        GUILayout.BeginArea(new Rect(16, 12, Mathf.Max(280, Screen.width - 32), 115), GUI.skin.box);
-        GUILayout.Label("ESTACIÓN  |  WASD o flechas para moverte  |  E para interactuar");
+        float ancho = Mathf.Max(240, Screen.width - 36);
+        var panel = new Rect(18, 14, ancho, 82);
+        GUI.color = new Color(.06f, .10f, .16f, .95f);
+        GUI.DrawTexture(panel, Texture2D.whiteTexture);
+        GUI.color = new Color(.48f, .84f, 1f);
+        GUI.DrawTexture(new Rect(panel.x, panel.y, 3, panel.height), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+
+        string instruccion = aviso;
+        string progreso = "WASD / Flechas · Mover     E · Interactuar";
         if (estado == Estado.Esperando || estado == Estado.SecuenciaEnCurso)
         {
             int[] orden = secuencias[ronda];
-            GUILayout.Label($"Secuencia {ronda + 1}/{secuencias.Length}   Orden {orden[0] + 1} → {orden[1] + 1} → {orden[2] + 1}   Paso {paso}/3");
+            progreso = $"Circuito {ronda + 1}/{secuencias.Length}   ·   {orden[0] + 1} → {orden[1] + 1} → {orden[2] + 1}   ·   Paso {paso}/3";
         }
-        if (leerVidas == null)
-            GUILayout.Label($"Vidas {Vidas}   Puntos {puntosLocales}" + (estado == Estado.Derrota || estado == Estado.Completada ? "   R para reiniciar" : ""));
-        GUILayout.Label(estado == Estado.Derrota ? "Derrota. Se agotaron las vidas." : aviso);
-        GUILayout.EndArea();
+        else if (estado == Estado.Derrota)
+        {
+            instruccion = leerVidas == null ? "Te quedaste sin vidas. Pulsa R para reintentar." : "Te quedaste sin vidas.";
+        }
+        else if (estado == Estado.Completada)
+        {
+            progreso = "Inventario · " + string.Join(", ", inventario.NombresOrdenados());
+            if (leerVidas == null)
+                progreso += "   ·   R para volver a jugar";
+        }
 
-        if (estado == Estado.Completada)
-            GUI.Label(new Rect(16, 132, Screen.width - 32, 24), "Inventario: " + string.Join(", ", inventario.NombresOrdenados()));
+        var titulo = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
+        GUI.Label(new Rect(30, 19, ancho - 24, 28), "ESTACIÓN SUBTERRÁNEA", titulo);
+        GUI.Label(new Rect(30, 47, ancho - 24, 22), progreso);
+        GUI.Label(new Rect(30, 68, ancho - 24, 22), instruccion);
+        if (leerVidas == null && Screen.width >= 620)
+        {
+            var datos = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight };
+            GUI.Label(new Rect(panel.xMax - 190, 20, 176, 26), $"Vidas {Vidas}   ·   Puntos {puntosLocales}", datos);
+        }
 
         Camera camara = Camera.main;
         if (camara == null)
             return;
 
+        var numero = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
         for (int indice = 0; indice < interruptores.Length; indice++)
         {
-            Vector3 marca = camara.WorldToScreenPoint(interruptores[indice].transform.position + Vector3.up * 0.65f);
-            GUI.Label(new Rect(marca.x - 6, Screen.height - marca.y, 30, 22), (indice + 1).ToString());
+            Vector3 marca = camara.WorldToScreenPoint(interruptores[indice].transform.position + Vector3.up * .74f);
+            var placa = new Rect(marca.x - 12, Screen.height - marca.y - 12, 24, 24);
+            GUI.color = new Color(.06f, .10f, .16f, .95f);
+            GUI.DrawTexture(placa, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(placa, (indice + 1).ToString(), numero);
         }
     }
 }
