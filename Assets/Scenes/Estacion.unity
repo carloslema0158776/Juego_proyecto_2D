@@ -183,6 +183,7 @@ MonoBehaviour:
   pasoDos: {fileID: -3576788465335234342, guid: 45c29c065795bf041a43a30c308dd531, type: 3}
   alcanzarMoneda: {fileID: -4207279953955545415, guid: 5b43763d1737ddc40b957a560e7f360a, type: 3}
   guardarMoneda: {fileID: 3248292816563804666, guid: 46192c7f87768d840a5010b04cdfd026, type: 3}
+  celebrarPieza: {fileID: 8377695668838872193, guid: f05dd1e06163de0459068583977f4ea2, type: 3}
   trampas:
   - {fileID: 1533247662}
   - {fileID: 6880572}

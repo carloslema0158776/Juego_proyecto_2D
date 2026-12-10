@@ -6,7 +6,18 @@ using UnityEngine.SceneManagement;
 // Controla los interruptores, las trampas y la recompensa de la estación. Autor: Carlos Lema.
 public sealed class Estacion : MonoBehaviour
 {
-    private enum Estado { Esperando, SecuenciaEnCurso, Resuelta, Derrota, Completada }
+    private enum Estado
+    {
+        BuscandoInterruptor,
+        CompuertaAbierta,
+        RecogiendoPieza,
+        Derrota,
+        Completada
+    }
+
+    private const int UltimoInterruptor = 2;
+    private const float DuracionMoneda = .34f;
+    private const float DuracionPieza = .85f;
 
     [SerializeField] private Transform explorador;
     [SerializeField] private Interruptor[] interruptores;
@@ -23,6 +34,7 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite pasoDos;
     [SerializeField] private Sprite alcanzarMoneda;
     [SerializeField] private Sprite guardarMoneda;
+    [SerializeField] private Sprite celebrarPieza;
 
     [SerializeField] private SpriteRenderer[] trampas;
     [SerializeField] private Sprite corazonLleno;
@@ -32,8 +44,7 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite iconoMoneda;
 
     private int monedasRecogidas;
-    private const float DuracionRecogida = .34f;
-    private float finRecogida;
+    private float finAnimacion;
     private bool[] golpesDeTrampa;
     private int maxCorazones = 3;
     private SpriteRenderer spriteExplorador;
@@ -69,11 +80,8 @@ public sealed class Estacion : MonoBehaviour
     {
         golpesDeTrampa = new bool[trampas.Length];
         spriteExplorador = explorador.GetComponent<SpriteRenderer>();
-        reposo.texture.filterMode = FilterMode.Point;
-        pasoUno.texture.filterMode = FilterMode.Point;
-        pasoDos.texture.filterMode = FilterMode.Point;
-        alcanzarMoneda.texture.filterMode = FilterMode.Point;
-        guardarMoneda.texture.filterMode = FilterMode.Point;
+        foreach (Sprite pose in new[] { reposo, pasoUno, pasoDos, alcanzarMoneda, guardarMoneda, celebrarPieza })
+            pose.texture.filterMode = FilterMode.Point;
         camara = Camera.main;
         if (camara != null)
         {
@@ -85,25 +93,33 @@ public sealed class Estacion : MonoBehaviour
     private void Update()
     {
         AnimarMonedas(Time.timeSinceLevelLoad);
+
+        if (estado == Estado.RecogiendoPieza)
+        {
+            Animar(false, 0f);
+            if (Time.time >= finAnimacion)
+                TerminarNivel();
+            return;
+        }
+
         Keyboard teclado = Keyboard.current;
         if (teclado == null)
             return;
 
+        if (estado is Estado.BuscandoInterruptor or Estado.CompuertaAbierta)
+        {
+            Mover(teclado);
+            ActualizarTrampas(Time.timeSinceLevelLoad);
+        }
+
         switch (estado)
         {
-            case Estado.Esperando:
-            case Estado.SecuenciaEnCurso:
-                Mover(teclado);
-                ActualizarTrampas(Time.timeSinceLevelLoad);
-                if (estado != Estado.Derrota && teclado.eKey.wasPressedThisFrame)
+            case Estado.BuscandoInterruptor:
+                if (teclado.eKey.wasPressedThisFrame)
                     PulsarInterruptor();
                 break;
-            case Estado.Resuelta:
-                Mover(teclado);
-                ActualizarTrampas(Time.timeSinceLevelLoad);
-                if (estado == Estado.Derrota)
-                    break;
-                if (!interruptores[2].Activo)
+            case Estado.CompuertaAbierta:
+                if (!interruptores[UltimoInterruptor].Activo)
                     PerderVentana();
                 else if (teclado.eKey.wasPressedThisFrame && Cerca(pieza.transform))
                     RecogerPieza();
@@ -187,7 +203,7 @@ public sealed class Estacion : MonoBehaviour
 
             moneda.enabled = false;
             monedasRecogidas++;
-            finRecogida = Time.time + DuracionRecogida;
+            finAnimacion = Time.time + DuracionMoneda;
         }
     }
 
@@ -197,15 +213,24 @@ public sealed class Estacion : MonoBehaviour
             spriteExplorador.flipX = horizontal < 0f;
 
         tiempoCaminar = caminando ? tiempoCaminar + Time.deltaTime : 0f;
-        float restante = finRecogida - Time.time;
-        if (restante > 0f)
+        float restante = finAnimacion - Time.time;
+        if (estado == Estado.RecogiendoPieza)
         {
-            spriteExplorador.sprite = restante > DuracionRecogida * .5f ? alcanzarMoneda : guardarMoneda;
-            return;
+            spriteExplorador.sprite = restante > DuracionPieza - .30f ? guardarMoneda : celebrarPieza;
         }
-
-        spriteExplorador.sprite = !caminando ? reposo
-            : Mathf.FloorToInt(tiempoCaminar * 9f) % 2 == 0 ? pasoUno : pasoDos;
+        else if (restante > 0f)
+        {
+            spriteExplorador.sprite = restante > DuracionMoneda * .5f ? alcanzarMoneda : guardarMoneda;
+        }
+        else if (caminando)
+        {
+            bool primerPaso = Mathf.FloorToInt(tiempoCaminar * 9f) % 2 == 0;
+            spriteExplorador.sprite = primerPaso ? pasoUno : pasoDos;
+        }
+        else
+        {
+            spriteExplorador.sprite = reposo;
+        }
     }
 
     private bool Cerca(Transform objeto)
@@ -225,8 +250,6 @@ public sealed class Estacion : MonoBehaviour
         interruptor.Activar();
         indicadores[paso].color = new Color(.42f, 1f, .66f);
         paso++;
-        estado = Estado.SecuenciaEnCurso;
-
         switch (paso)
         {
             case 1:
@@ -241,7 +264,7 @@ public sealed class Estacion : MonoBehaviour
                 finVentana = Time.time + ((InterruptorMomentaneo)interruptor).Segundos;
                 compuerta.SetActive(false);
                 pieza.gameObject.SetActive(true);
-                estado = Estado.Resuelta;
+                estado = Estado.CompuertaAbierta;
                 aviso = "Avanza por la derecha y recoge la bobina con E.";
                 break;
         }
@@ -288,12 +311,12 @@ public sealed class Estacion : MonoBehaviour
     {
         QuitarVida();
 
-        paso = 2;
+        paso = UltimoInterruptor;
         indicadores[paso].color = Color.white;
         explorador.position = interruptores[paso].transform.position + Vector3.left * 1.4f;
         compuerta.SetActive(true);
         pieza.gameObject.SetActive(false);
-        estado = Vidas <= 0 ? Estado.Derrota : Estado.SecuenciaEnCurso;
+        estado = Vidas <= 0 ? Estado.Derrota : Estado.BuscandoInterruptor;
         aviso = "Se cerró la compuerta. Vuelve a probar el interruptor.";
     }
 
@@ -308,7 +331,17 @@ public sealed class Estacion : MonoBehaviour
         }
 
         pieza.gameObject.SetActive(false);
+        estado = Estado.RecogiendoPieza;
+        finAnimacion = Time.time + DuracionPieza;
+        aviso = "¡Bobina recuperada!";
+        Animar(false, 0f);
+    }
+
+    private void TerminarNivel()
+    {
         estado = Estado.Completada;
+        finAnimacion = 0f;
+        Animar(false, 0f);
         if (Application.CanStreamedLevelBeLoaded(siguienteEscena))
         {
             guardar?.Invoke(siguienteEscena);
@@ -330,31 +363,10 @@ public sealed class Estacion : MonoBehaviour
         GUI.DrawTexture(new Rect(panel.x, panel.y, 3, panel.height), Texture2D.whiteTexture);
         GUI.color = Color.white;
 
-        string instruccion = aviso;
-        string progreso = "WASD / Flechas · Mover     E · Interactuar";
-        if (estado == Estado.Esperando || estado == Estado.SecuenciaEnCurso)
-        {
-            progreso = paso switch
-            {
-                0 => "1 / 3   ·   Desciende hasta la sala de energía",
-                1 => "2 / 3   ·   Recorre la galería oeste",
-                _ => "3 / 3   ·   Llega a la sala de bombas"
-            };
-        }
-        else if (estado == Estado.Resuelta)
-        {
-            progreso = $"Compuerta abierta   ·   {Mathf.CeilToInt(Mathf.Max(0f, finVentana - Time.time))} s";
-        }
-        else if (estado == Estado.Derrota)
-        {
-            instruccion = leerVidas == null ? "Te quedaste sin vidas. Pulsa R para reintentar." : "Te quedaste sin vidas.";
-        }
-        else if (estado == Estado.Completada)
-        {
-            progreso = "Inventario · " + string.Join(", ", inventario.NombresOrdenados());
-            if (leerVidas == null)
-                progreso += "   ·   R para volver a jugar";
-        }
+        string instruccion = estado == Estado.Derrota
+            ? "Te quedaste sin vidas." + (leerVidas == null ? " Pulsa R para reintentar." : "")
+            : aviso;
+        string progreso = TextoDeProgreso();
 
         var titulo = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
         GUI.Label(new Rect(30, 19, ancho - 24, 28), "ESTACIÓN SUBTERRÁNEA", titulo);
@@ -370,7 +382,35 @@ public sealed class Estacion : MonoBehaviour
         DibujarIcono(iconoMoneda, new Rect(panel.xMax - 79, 47, 22, 22));
         GUI.Label(new Rect(panel.xMax - 52, 47, 40, 22), monedasRecogidas.ToString());
 
-        Camera camara = Camera.main;
+        DibujarNumerosDeInterruptor();
+    }
+
+    private string TextoDeProgreso()
+    {
+        switch (estado)
+        {
+            case Estado.BuscandoInterruptor:
+                return paso switch
+                {
+                    0 => "1 / 3   ·   Desciende hasta la sala de energía",
+                    1 => "2 / 3   ·   Recorre la galería oeste",
+                    _ => "3 / 3   ·   Llega a la sala de bombas"
+                };
+            case Estado.CompuertaAbierta:
+                int segundos = Mathf.CeilToInt(Mathf.Max(0f, finVentana - Time.time));
+                return $"Compuerta abierta   ·   {segundos} s";
+            case Estado.RecogiendoPieza:
+                return "Bobina en el inventario";
+            case Estado.Completada:
+                return "Inventario · " + string.Join(", ", inventario.NombresOrdenados())
+                    + (leerVidas == null ? "   ·   R para volver a jugar" : "");
+            default:
+                return "WASD / Flechas · Mover     E · Interactuar";
+        }
+    }
+
+    private void DibujarNumerosDeInterruptor()
+    {
         if (camara == null)
             return;
 
@@ -388,6 +428,7 @@ public sealed class Estacion : MonoBehaviour
             GUI.Label(placa, (indice + 1).ToString(), numero);
         }
     }
+
     private void DibujarCorazones(Rect panel)
     {
         int vidas = Vidas;
