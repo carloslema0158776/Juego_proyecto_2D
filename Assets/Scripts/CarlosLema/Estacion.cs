@@ -21,6 +21,8 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite reposo;
     [SerializeField] private Sprite pasoUno;
     [SerializeField] private Sprite pasoDos;
+    [SerializeField] private Sprite alcanzarMoneda;
+    [SerializeField] private Sprite guardarMoneda;
 
     [SerializeField] private SpriteRenderer[] trampas;
     [SerializeField] private Sprite corazonLleno;
@@ -30,6 +32,8 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite iconoMoneda;
 
     private int monedasRecogidas;
+    private const float DuracionRecogida = .34f;
+    private float finRecogida;
     private bool[] golpesDeTrampa;
     private int maxCorazones = 3;
     private SpriteRenderer spriteExplorador;
@@ -68,6 +72,8 @@ public sealed class Estacion : MonoBehaviour
         reposo.texture.filterMode = FilterMode.Point;
         pasoUno.texture.filterMode = FilterMode.Point;
         pasoDos.texture.filterMode = FilterMode.Point;
+        alcanzarMoneda.texture.filterMode = FilterMode.Point;
+        guardarMoneda.texture.filterMode = FilterMode.Point;
         camara = Camera.main;
         if (camara != null)
         {
@@ -181,6 +187,7 @@ public sealed class Estacion : MonoBehaviour
 
             moneda.enabled = false;
             monedasRecogidas++;
+            finRecogida = Time.time + DuracionRecogida;
         }
     }
 
@@ -190,6 +197,13 @@ public sealed class Estacion : MonoBehaviour
             spriteExplorador.flipX = horizontal < 0f;
 
         tiempoCaminar = caminando ? tiempoCaminar + Time.deltaTime : 0f;
+        float restante = finRecogida - Time.time;
+        if (restante > 0f)
+        {
+            spriteExplorador.sprite = restante > DuracionRecogida * .5f ? alcanzarMoneda : guardarMoneda;
+            return;
+        }
+
         spriteExplorador.sprite = !caminando ? reposo
             : Mathf.FloorToInt(tiempoCaminar * 9f) % 2 == 0 ? pasoUno : pasoDos;
     }
