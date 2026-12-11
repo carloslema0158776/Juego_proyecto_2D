@@ -3,32 +3,22 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// Controla los interruptores, las trampas y la recompensa de la estación. Autor: Carlos Lema.
+// Controla el recorrido, las monedas y la bobina de la Estación. Autor: Carlos Lema.
 public sealed class Estacion : MonoBehaviour
 {
-    private enum Estado
-    {
-        BuscandoInterruptor,
-        CompuertaAbierta,
-        RecogiendoPieza,
-        Derrota,
-        Completada
-    }
+    private enum Estado { Explorando, RecogiendoPieza, Derrota, Completada }
 
-    private const int UltimoInterruptor = 2;
     private const float DuracionMoneda = .34f;
     private const float DuracionPieza = .85f;
+    private const float AlcanceBobina = 1.15f;
+    private const float PausaDeDerrota = 1f;
+    private const int VidasIniciales = 3;
 
     [SerializeField] private Transform explorador;
-    [SerializeField] private Interruptor[] interruptores;
-    [SerializeField] private SpriteRenderer[] indicadores;
     [SerializeField] private PiezaEstacion pieza;
     [SerializeField] private string siguienteEscena = "Tunel";
     [SerializeField] private float velocidad = 2.8f;
 
-    [SerializeField] private GameObject compuerta;
-    [SerializeField] private GameObject compuertaEnergia;
-    [SerializeField] private GameObject compuertaGaleria;
     [SerializeField] private Sprite reposo;
     [SerializeField] private Sprite pasoUno;
     [SerializeField] private Sprite pasoDos;
@@ -36,7 +26,8 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite guardarMoneda;
     [SerializeField] private Sprite celebrarPieza;
 
-    [SerializeField] private SpriteRenderer[] trampas;
+    [SerializeField] private Trampa[] trampas;
+    [SerializeField] private SpriteRenderer[] banderines;
     [SerializeField] private Sprite corazonLleno;
     [SerializeField] private Sprite corazonVacio;
 
@@ -44,90 +35,84 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite iconoMoneda;
 
     private int monedasRecogidas;
+    private Vector3 puntoDeReaparicion;
+    private SpriteRenderer banderinActivo;
     private float finAnimacion;
-    private bool[] golpesDeTrampa;
-    private int maxCorazones = 3;
+    private int maxCorazones = VidasIniciales;
+    private float reaparecerEn;
     private SpriteRenderer spriteExplorador;
     private float tiempoCaminar;
 
     private Inventario inventario = new();
     private Estado estado;
     private Camera camara;
-    private float finVentana;
-    private int paso;
-    private int vidasLocales = 3;
+    private int vidasLocales = VidasIniciales;
     private int puntosLocales;
-    private string aviso = "WASD o flechas para moverte · E junto al interruptor";
+    private string aviso = "WASD o flechas para moverte · E junto a la bobina";
     private Func<int> leerVidas;
     private Action perderVida;
+    private Action<int> restaurarVidas;
     private Action<int> sumarPuntos;
     private Action<string> guardar;
 
     private int Vidas => leerVidas?.Invoke() ?? vidasLocales;
+    private bool PuedeReaparecer => leerVidas == null || restaurarVidas != null;
 
     // El GameManager puede pasar sus propias operaciones al entrar en la escena.
     public void ConectarPartida(Inventario inventarioComun, Func<int> consultarVidas,
-        Action quitarVida, Action<int> agregarPuntos, Action<string> guardarAvance)
+        Action quitarVida, Action<int> agregarPuntos, Action<string> guardarAvance, Action<int> llenarVidas = null)
     {
         inventario = inventarioComun;
         leerVidas = consultarVidas;
         perderVida = quitarVida;
+        restaurarVidas = llenarVidas;
+        maxCorazones = Mathf.Max(maxCorazones, Vidas);
         sumarPuntos = agregarPuntos;
         guardar = guardarAvance;
     }
 
     private void Start()
     {
-        golpesDeTrampa = new bool[trampas.Length];
+        puntoDeReaparicion = explorador.position;
         spriteExplorador = explorador.GetComponent<SpriteRenderer>();
         foreach (Sprite pose in new[] { reposo, pasoUno, pasoDos, alcanzarMoneda, guardarMoneda, celebrarPieza })
             pose.texture.filterMode = FilterMode.Point;
         camara = Camera.main;
         if (camara != null)
-        {
             camara.orthographicSize = 6.3f;
-            SeguirExplorador();
-        }
+        LateUpdate();
     }
 
     private void Update()
     {
         AnimarMonedas(Time.timeSinceLevelLoad);
-
-        if (estado == Estado.RecogiendoPieza)
-        {
-            Animar(false, 0f);
-            if (Time.time >= finAnimacion)
-                TerminarNivel();
-            return;
-        }
-
         Keyboard teclado = Keyboard.current;
-        if (teclado == null)
-            return;
-
-        if (estado is Estado.BuscandoInterruptor or Estado.CompuertaAbierta)
-        {
-            Mover(teclado);
-            ActualizarTrampas(Time.timeSinceLevelLoad);
-        }
-
         switch (estado)
         {
-            case Estado.BuscandoInterruptor:
-                if (teclado.eKey.wasPressedThisFrame)
-                    PulsarInterruptor();
-                break;
-            case Estado.CompuertaAbierta:
-                if (!interruptores[UltimoInterruptor].Activo)
-                    PerderVentana();
-                else if (teclado.eKey.wasPressedThisFrame && Cerca(pieza.transform))
+            case Estado.Explorando:
+                if (teclado == null)
+                    return;
+
+                Mover(teclado);
+                ActivarPuntoDeControl();
+                RevisarTrampas();
+                if (estado == Estado.Explorando && teclado.eKey.wasPressedThisFrame
+                    && DistanciaCuadrada(pieza.transform) <= AlcanceBobina * AlcanceBobina)
                     RecogerPieza();
                 break;
+            case Estado.RecogiendoPieza:
+                Animar(false, 0f);
+                if (Time.time >= finAnimacion)
+                    TerminarNivel();
+                break;
             case Estado.Derrota:
+                Animar(false, 0f);
+                if (PuedeReaparecer && Time.time >= reaparecerEn)
+                    Reaparecer();
+                break;
             case Estado.Completada:
                 Animar(false, 0f);
-                if (leerVidas == null && teclado.rKey.wasPressedThisFrame)
+                if (leerVidas == null && teclado?.rKey.wasPressedThisFrame == true)
                     SceneManager.LoadScene(gameObject.scene.name);
                 break;
         }
@@ -135,12 +120,9 @@ public sealed class Estacion : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (camara != null)
-            SeguirExplorador();
-    }
+        if (camara == null)
+            return;
 
-    private void SeguirExplorador()
-    {
         Vector3 posicion = explorador.position;
         camara.transform.position = new Vector3(posicion.x, posicion.y + 1f, camara.transform.position.z);
     }
@@ -153,9 +135,8 @@ public sealed class Estacion : MonoBehaviour
             - (teclado.sKey.isPressed || teclado.downArrowKey.isPressed ? 1 : 0);
         Vector2 direccion = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
         Vector2 origen = explorador.position;
-        Vector2 posicion = origen;
         Vector2 avance = direccion * velocidad * Time.deltaTime;
-        posicion = Avanzar(posicion, Vector2.right * avance.x);
+        Vector2 posicion = Avanzar(origen, Vector2.right * avance.x);
         posicion = Avanzar(posicion, Vector2.up * avance.y);
         explorador.position = posicion;
         RecogerMonedas();
@@ -197,8 +178,7 @@ public sealed class Estacion : MonoBehaviour
             if (!moneda.enabled)
                 continue;
 
-            Vector2 distancia = explorador.position - moneda.transform.position;
-            if (distancia.sqrMagnitude > .48f * .48f)
+            if (DistanciaCuadrada(moneda.transform) > .48f * .48f)
                 continue;
 
             moneda.enabled = false;
@@ -215,109 +195,74 @@ public sealed class Estacion : MonoBehaviour
         tiempoCaminar = caminando ? tiempoCaminar + Time.deltaTime : 0f;
         float restante = finAnimacion - Time.time;
         if (estado == Estado.RecogiendoPieza)
-        {
             spriteExplorador.sprite = restante > DuracionPieza - .30f ? guardarMoneda : celebrarPieza;
-        }
         else if (restante > 0f)
-        {
             spriteExplorador.sprite = restante > DuracionMoneda * .5f ? alcanzarMoneda : guardarMoneda;
-        }
         else if (caminando)
-        {
-            bool primerPaso = Mathf.FloorToInt(tiempoCaminar * 9f) % 2 == 0;
-            spriteExplorador.sprite = primerPaso ? pasoUno : pasoDos;
-        }
+            spriteExplorador.sprite = Mathf.FloorToInt(tiempoCaminar * 9f) % 2 == 0 ? pasoUno : pasoDos;
         else
-        {
             spriteExplorador.sprite = reposo;
-        }
     }
 
-    private bool Cerca(Transform objeto)
+    private float DistanciaCuadrada(Transform objeto)
     {
-        return Vector2.Distance(explorador.position, objeto.position) <= 1.15f;
+        Vector2 distancia = explorador.position - objeto.position;
+        return distancia.sqrMagnitude;
     }
 
-    private void PulsarInterruptor()
+    private void ActivarPuntoDeControl()
     {
-        if (!Cerca(interruptores[paso].transform))
+        foreach (SpriteRenderer banderin in banderines)
         {
-            aviso = "Acércate al interruptor indicado y pulsa E.";
+            if (banderin == banderinActivo || DistanciaCuadrada(banderin.transform) > 1.7f * 1.7f)
+                continue;
+
+            if (banderinActivo != null)
+                banderinActivo.color = new Color(.62f, .62f, .62f);
+
+            banderinActivo = banderin;
+            banderinActivo.color = Color.white;
+            puntoDeReaparicion = banderin.transform.position;
+            aviso = "Punto de control activado.";
             return;
         }
-
-        Interruptor interruptor = interruptores[paso];
-        interruptor.Activar();
-        indicadores[paso].color = new Color(.42f, 1f, .66f);
-        paso++;
-        switch (paso)
-        {
-            case 1:
-                compuertaEnergia.SetActive(false);
-                aviso = "Energía restaurada. Sigue el ramal oeste.";
-                break;
-            case 2:
-                compuertaGaleria.SetActive(false);
-                aviso = "Galería abierta. Cruza el paso superior hacia el este.";
-                break;
-            case 3:
-                finVentana = Time.time + ((InterruptorMomentaneo)interruptor).Segundos;
-                compuerta.SetActive(false);
-                pieza.gameObject.SetActive(true);
-                estado = Estado.CompuertaAbierta;
-                aviso = "Avanza por la derecha y recoge la bobina con E.";
-                break;
-        }
     }
 
-    private void QuitarVida()
+    private void RevisarTrampas()
     {
-        if (perderVida != null)
-            perderVida();
-        else
-            vidasLocales = Mathf.Max(0, vidasLocales - 1);
-
-        if (Vidas <= 0)
-            estado = Estado.Derrota;
-    }
-
-    private void ActualizarTrampas(float segundos)
-    {
-        for (int i = 0; i < trampas.Length; i++)
+        foreach (Trampa trampa in trampas)
         {
-            SpriteRenderer pinchos = trampas[i];
-            float fase = Mathf.Repeat(segundos + i * 1.5f, 4.2f);
-            bool avisoDeTrampa = fase >= 2.35f;
-            bool activa = fase >= 3.1f;
-            pinchos.enabled = avisoDeTrampa;
-            pinchos.color = activa ? new Color(1f, .30f, .25f) : new Color(1f, .83f, .22f);
+            if (!trampa.Golpea(explorador.position))
+                continue;
 
-            bool dentro = ((Vector2)(explorador.position - pinchos.transform.position)).sqrMagnitude < 1f;
-            if (!dentro)
-                golpesDeTrampa[i] = false;
+            if (perderVida != null)
+                perderVida();
+            else
+                vidasLocales--;
 
-            if (dentro && activa && !golpesDeTrampa[i])
+            aviso = "Perdiste un corazón. Esquiva los pinchos.";
+            if (Vidas <= 0)
             {
-                golpesDeTrampa[i] = true;
-                QuitarVida();
-                aviso = "Los pinchos te quitaron un corazón. Rodéalos o espera a que bajen.";
-                if (estado == Estado.Derrota)
-                    return;
+                estado = Estado.Derrota;
+                reaparecerEn = Time.time + PausaDeDerrota;
+                finAnimacion = 0f;
             }
+            return;
         }
     }
 
-    private void PerderVentana()
+    private void Reaparecer()
     {
-        QuitarVida();
+        if (leerVidas == null)
+            vidasLocales = VidasIniciales;
+        else
+            restaurarVidas(maxCorazones);
 
-        paso = UltimoInterruptor;
-        indicadores[paso].color = Color.white;
-        explorador.position = interruptores[paso].transform.position + Vector3.left * 1.4f;
-        compuerta.SetActive(true);
-        pieza.gameObject.SetActive(false);
-        estado = Vidas <= 0 ? Estado.Derrota : Estado.BuscandoInterruptor;
-        aviso = "Se cerró la compuerta. Vuelve a probar el interruptor.";
+        explorador.position = puntoDeReaparicion;
+        estado = Estado.Explorando;
+        aviso = banderinActivo == null
+            ? "Regresaste a la entrada con la vida llena."
+            : "Regresaste al banderín con la vida llena.";
     }
 
     private void RecogerPieza()
@@ -342,29 +287,25 @@ public sealed class Estacion : MonoBehaviour
         estado = Estado.Completada;
         finAnimacion = 0f;
         Animar(false, 0f);
-        if (Application.CanStreamedLevelBeLoaded(siguienteEscena))
-        {
-            guardar?.Invoke(siguienteEscena);
-            SceneManager.LoadScene(siguienteEscena);
-        }
-        else
+        if (!Application.CanStreamedLevelBeLoaded(siguienteEscena))
         {
             aviso = "Bobina recuperada. El túnel se conectará al integrar el proyecto.";
+            return;
         }
+
+        guardar?.Invoke(siguienteEscena);
+        SceneManager.LoadScene(siguienteEscena);
     }
 
     private void OnGUI()
     {
         float ancho = Mathf.Max(240, Screen.width - 36);
         var panel = new Rect(18, 14, ancho, 82);
-        GUI.color = new Color(.06f, .10f, .16f, .95f);
-        GUI.DrawTexture(panel, Texture2D.whiteTexture);
-        GUI.color = new Color(.48f, .84f, 1f);
-        GUI.DrawTexture(new Rect(panel.x, panel.y, 3, panel.height), Texture2D.whiteTexture);
-        GUI.color = Color.white;
+        DibujarFondo(panel, ColorPanel);
+        DibujarFondo(new Rect(panel.x, panel.y, 3, panel.height), new Color(.48f, .84f, 1f));
 
         string instruccion = estado == Estado.Derrota
-            ? "Te quedaste sin vidas." + (leerVidas == null ? " Pulsa R para reintentar." : "")
+            ? (PuedeReaparecer ? "Te quedaste sin vidas. Reapareciendo…" : "Te quedaste sin vidas.")
             : aviso;
         string progreso = TextoDeProgreso();
 
@@ -381,52 +322,18 @@ public sealed class Estacion : MonoBehaviour
         DibujarCorazones(panel);
         DibujarIcono(iconoMoneda, new Rect(panel.xMax - 79, 47, 22, 22));
         GUI.Label(new Rect(panel.xMax - 52, 47, 40, 22), monedasRecogidas.ToString());
-
-        DibujarNumerosDeInterruptor();
     }
 
     private string TextoDeProgreso()
     {
-        switch (estado)
+        return estado switch
         {
-            case Estado.BuscandoInterruptor:
-                return paso switch
-                {
-                    0 => "1 / 3   ·   Desciende hasta la sala de energía",
-                    1 => "2 / 3   ·   Recorre la galería oeste",
-                    _ => "3 / 3   ·   Llega a la sala de bombas"
-                };
-            case Estado.CompuertaAbierta:
-                int segundos = Mathf.CeilToInt(Mathf.Max(0f, finVentana - Time.time));
-                return $"Compuerta abierta   ·   {segundos} s";
-            case Estado.RecogiendoPieza:
-                return "Bobina en el inventario";
-            case Estado.Completada:
-                return "Inventario · " + string.Join(", ", inventario.NombresOrdenados())
-                    + (leerVidas == null ? "   ·   R para volver a jugar" : "");
-            default:
-                return "WASD / Flechas · Mover     E · Interactuar";
-        }
-    }
-
-    private void DibujarNumerosDeInterruptor()
-    {
-        if (camara == null)
-            return;
-
-        var numero = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-        for (int indice = 0; indice < interruptores.Length; indice++)
-        {
-            Vector3 marca = camara.WorldToScreenPoint(interruptores[indice].transform.position + Vector3.up * .74f);
-            if (marca.x < 0f || marca.x > Screen.width || marca.y < 0f || marca.y > Screen.height - 100f)
-                continue;
-
-            var placa = new Rect(marca.x - 12, Screen.height - marca.y - 12, 24, 24);
-            GUI.color = new Color(.06f, .10f, .16f, .95f);
-            GUI.DrawTexture(placa, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(placa, (indice + 1).ToString(), numero);
-        }
+            Estado.Explorando => "Encuentra la bobina al final del túnel",
+            Estado.RecogiendoPieza => "Bobina en el inventario",
+            Estado.Completada => "Inventario · " + string.Join(", ", inventario.NombresOrdenados())
+                + (leerVidas == null ? "   ·   R para volver a jugar" : ""),
+            _ => "WASD / Flechas · Mover     E · Interactuar"
+        };
     }
 
     private void DibujarCorazones(Rect panel)
@@ -441,6 +348,15 @@ public sealed class Estacion : MonoBehaviour
             float x = panel.xMax - 12f - maxCorazones * espacio + i * espacio;
             DibujarIcono(corazon, new Rect(x, 21f, tamano, tamano));
         }
+    }
+
+    private static readonly Color ColorPanel = new(.06f, .10f, .16f, .95f);
+
+    private static void DibujarFondo(Rect rectangulo, Color color)
+    {
+        GUI.color = color;
+        GUI.DrawTexture(rectangulo, Texture2D.whiteTexture);
+        GUI.color = Color.white;
     }
 
     private static void DibujarIcono(Sprite icono, Rect sitio)
