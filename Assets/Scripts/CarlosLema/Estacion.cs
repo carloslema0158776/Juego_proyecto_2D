@@ -17,6 +17,7 @@ public sealed class Estacion : MonoBehaviour
     private const int VidasIniciales = 3;
 
     [SerializeField] private Transform explorador;
+    [SerializeField] private AudioEstacion sonidos;
     [SerializeField] private PiezaEstacion pieza;
     [SerializeField] private string siguienteEscena = "Tunel";
     [SerializeField] private float velocidad = 2.8f;
@@ -143,7 +144,9 @@ public sealed class Estacion : MonoBehaviour
         posicion = Avanzar(posicion, Vector2.up * avance.y);
         explorador.position = posicion;
         RecogerFichas();
-        Animar((posicion - origen).sqrMagnitude > 0.000001f, horizontal);
+        bool caminando = (posicion - origen).sqrMagnitude > 0.000001f;
+        sonidos?.Caminar(caminando);
+        Animar(caminando, horizontal);
     }
 
     private Vector2 Avanzar(Vector2 origen, Vector2 avance)
@@ -186,6 +189,7 @@ public sealed class Estacion : MonoBehaviour
 
             ficha.enabled = false;
             SumarPuntos(ValorFicha);
+            sonidos?.Ficha();
             finAnimacion = Time.time + DuracionFicha;
         }
     }
@@ -227,6 +231,7 @@ public sealed class Estacion : MonoBehaviour
             banderinActivo.color = Color.white;
             puntoDeReaparicion = banderin.transform.position;
             aviso = "Punto de control activado.";
+            sonidos?.Banderin();
             return;
         }
     }
@@ -243,6 +248,7 @@ public sealed class Estacion : MonoBehaviour
             else
                 vidasLocales--;
 
+            sonidos?.Golpe();
             aviso = "Perdiste un corazón. Esquiva los pinchos.";
             if (Vidas <= 0)
             {
@@ -284,6 +290,7 @@ public sealed class Estacion : MonoBehaviour
         pieza.gameObject.SetActive(false);
         estado = Estado.RecogiendoPieza;
         finAnimacion = Time.time + DuracionPieza;
+        sonidos?.Bobina();
         aviso = "¡Bobina recuperada!";
         Animar(false, 0f);
     }
