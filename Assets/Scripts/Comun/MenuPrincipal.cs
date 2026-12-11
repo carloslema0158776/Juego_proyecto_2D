@@ -16,10 +16,7 @@ public sealed class MenuPrincipal : MonoBehaviour
         var audio = gameObject.AddComponent<AudioFaro>();
         audio.Ambiente(new float[] { 1, 1.25f, 1.5f, 1.125f, 0.75f, 1, 1.25f, 1.125f }, 0.68f);
         paisaje = PaisajeFaro.Crear(false);
-        foreach (var componente in FindObjectsByType<MonoBehaviour>())
-            if (componente is IEstadoPartida gestor) { estado = gestor; break; }
-        if (estado == null)
-            estado = new GameObject("Partida de demostración").AddComponent<PartidaDemostracion>();
+        estado = PartidaDemostracion.Obtener(gameObject.scene.name, 3);
     }
 
     private void Jugar(string nivel)

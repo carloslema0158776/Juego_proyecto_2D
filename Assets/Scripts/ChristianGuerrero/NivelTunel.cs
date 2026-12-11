@@ -17,7 +17,7 @@ public sealed class NivelTunel : MonoBehaviour
     private IEstadoPartida partida;
     private Vector2 movimiento;
     private int refugioActual;
-    private int vidasPractica;
+    private bool guardarAvance;
     private float reaparicion;
     private float tiempo;
     private float hastaAviso;
@@ -26,29 +26,23 @@ public sealed class NivelTunel : MonoBehaviour
     private bool recogida;
     private bool completado;
     private bool Derrota => Vidas <= 0;
-    private int Vidas => partida?.Vidas ?? vidasPractica;
-    private int Puntaje => partida?.Puntaje ?? (monedas * 10 + (recogida ? mapa.Pieza.Puntos : 0));
+    private int Vidas => partida.Vidas;
+    private int Puntaje => partida.Puntaje;
 
     private void Start()
     {
-        foreach (MonoBehaviour componente in FindObjectsByType<MonoBehaviour>())
-        {
-            if (componente is IEstadoPartida estado)
-            {
-                partida = estado;
-                break;
-            }
-        }
-
-        vidasPractica = vidasDePractica;
+        partida = PartidaDemostracion.Obtener(gameObject.scene.name, vidasDePractica);
         mapa = GetComponent<MapaTunel>();
         mapa.Construir();
         audioFaro = gameObject.AddComponent<AudioFaro>();
         audioFaro.Ambiente(new float[] { 0.5f, 0.75f, 0.6f, 0.67f }, 1.15f);
-        recogida = partida?.TieneObjeto(mapa.Pieza.Id) ?? false;
+        DatosPartida inicial = partida.Capturar(gameObject.scene.name);
+        refugioActual = Mathf.Clamp(inicial.refugioTunel, 0, mapa.Refugios.Length - 1);
+        mapa.Jugador.position = mapa.Refugios[refugioActual];
+        recogida = partida.TieneObjeto(mapa.Pieza.Id);
         mapa.Pieza.gameObject.SetActive(!recogida);
         foreach (MonedaTunel moneda in mapa.Monedas)
-            if (partida?.TieneObjeto(moneda.Id) == true)
+            if (partida.TieneObjeto(moneda.Id))
             {
                 moneda.gameObject.SetActive(false);
                 monedas++;
@@ -90,7 +84,8 @@ public sealed class NivelTunel : MonoBehaviour
                 continue;
             moneda.gameObject.SetActive(false);
             monedas++;
-            partida?.RegistrarObjeto(moneda.Id, 10);
+            partida.RegistrarObjeto(moneda.Id, 10);
+            guardarAvance = true;
             audioFaro.Moneda();
         }
 
@@ -98,7 +93,17 @@ public sealed class NivelTunel : MonoBehaviour
         {
             recogida = true;
             mapa.Pieza.Recoger(partida);
+            guardarAvance = true;
             Avisar("Lente recuperada. Entra por la puerta iluminada.");
+        }
+
+        if (guardarAvance)
+        {
+            guardarAvance = false;
+            DatosPartida datos = partida.Capturar(gameObject.scene.name);
+            datos.refugioTunel = refugioActual;
+            if (!GuardadoPartida.Guardar(datos, out string mensaje))
+                Avisar(mensaje);
         }
 
         if (Vector2.Distance(mapa.Jugador.position, mapa.Salida) < 1.1f)
@@ -154,16 +159,15 @@ public sealed class NivelTunel : MonoBehaviour
         if (Vector2.Distance(mapa.Jugador.position, mapa.Refugios[refugioActual + 1]) < 2.6f)
         {
             refugioActual++;
+            guardarAvance = true;
             Avisar("Refugio activado");
         }
     }
 
     private void RecibirDeteccion()
     {
-        if (partida == null)
-            vidasPractica--;
-        else
-            partida.PerderVida();
+        partida.PerderVida();
+        guardarAvance = !Derrota;
 
         movimiento = Vector2.zero;
         mapa.Jugador.linearVelocity = Vector2.zero;
@@ -177,7 +181,7 @@ public sealed class NivelTunel : MonoBehaviour
     {
         completado = true;
         movimiento = Vector2.zero;
-        if (partida == null || !Application.CanStreamedLevelBeLoaded(escenaFinal))
+        if (!Application.CanStreamedLevelBeLoaded(escenaFinal))
             return;
 
         DatosPartida datos = partida.Capturar(escenaFinal);
@@ -211,7 +215,7 @@ public sealed class NivelTunel : MonoBehaviour
         Panel(new Rect(20, 18, 390, 80));
         Texto(new Rect(35, 27, 370, 32), "TÚNEL DE VIGILANCIA", 24, new Color32(99, 247, 209, 255));
         Texto(new Rect(35, 60, 370, 24),
-            partida == null ? $"Práctica   ·   Vidas {Vidas}   ·   Puntos {Puntaje}" : "El faro de la quebrada",
+            "El faro de la quebrada",
             16, Color.white);
         Panel(new Rect(718, 18, 222, 80));
         Texto(new Rect(734, 28, 183, 30), $"Refugio {refugioActual + 1}  ·  ◈ {monedas}", 21, Color.white);
@@ -231,13 +235,11 @@ public sealed class NivelTunel : MonoBehaviour
         int segundos = Mathf.FloorToInt(tiempo);
         Texto(new Rect(280, 227, 400, 30), $"Puntos {Puntaje}   ·   Tiempo {segundos / 60:00}:{segundos % 60:00}", 20, Color.white);
 
-        if (partida == null && GUI.Button(new Rect(280, 302, 170, 44), "Reintentar"))
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         bool volverAlSelector = Derrota || (completado && !Application.CanStreamedLevelBeLoaded(escenaFinal));
         if (volverAlSelector && Application.CanStreamedLevelBeLoaded(escenaMenu) &&
             GUI.Button(new Rect(280, 302, 170, 44), "Volver al menú"))
             SceneManager.LoadScene(escenaMenu);
-        if (completado && partida != null && Application.CanStreamedLevelBeLoaded(escenaFinal) &&
+        if (completado && Application.CanStreamedLevelBeLoaded(escenaFinal) &&
             GUI.Button(new Rect(280, 302, 170, 44), "Reintentar guardado"))
             Completar();
     }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -7,6 +8,17 @@ public sealed class PartidaDemostracion : MonoBehaviour, IEstadoPartida
     private DatosPartida datos;
     public int Vidas => datos.vidas;
     public int Puntaje => datos.puntaje;
+    public static IEstadoPartida Obtener(string escena, int vidasIniciales)
+    {
+        foreach (var componente in FindObjectsByType<MonoBehaviour>())
+            if (componente is IEstadoPartida estado)
+                return estado;
+
+        var respaldo = new GameObject("Partida de demostración").AddComponent<PartidaDemostracion>();
+        respaldo.Restaurar(new DatosPartida(escena, vidasIniciales, 0, 0, new List<string>()));
+        return respaldo;
+    }
+
     private void Awake() => DontDestroyOnLoad(gameObject);
     private void Update()
     {
@@ -23,7 +35,7 @@ public sealed class PartidaDemostracion : MonoBehaviour, IEstadoPartida
         datos.puntaje += puntos;
     }
     public DatosPartida Capturar(string nivel) =>
-        new DatosPartida(nivel, Vidas, Puntaje, datos.segundos, datos.objetos);
+        new DatosPartida(nivel, Vidas, Puntaje, datos.segundos, datos.objetos) { refugioTunel = datos.refugioTunel };
     public void Restaurar(DatosPartida partida) => datos = partida;
     private void OnGUI()
     {
