@@ -38,7 +38,7 @@ public sealed class FinalFaro : MonoBehaviour
 
     private DatosPartida LeerPartida()
     {
-        foreach (var componente in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+        foreach (var componente in FindObjectsByType<MonoBehaviour>())
         {
             if (componente is IEstadoPartida partida)
                 return partida.Capturar(gameObject.scene.name);
@@ -147,11 +147,12 @@ public sealed class FinalFaro : MonoBehaviour
 
     private void DibujarHaz(float tiempo, float intensidad)
     {
-        var linterna = new Vector2(733f, 250f);
+        var linterna = new Vector3(733f, 250f, 0f);
         Matrix4x4 previa = GUI.matrix;
-        GUIUtility.RotateAroundPivot(-24f + Mathf.Sin(tiempo * .8f) * 18f, linterna);
+        var giro = Quaternion.Euler(0f, 0f, -24f + Mathf.Sin(tiempo * .8f) * 18f);
+        GUI.matrix = previa * Matrix4x4.TRS(linterna, giro, Vector3.one);
         GUI.color = new Color(1f, .87f, .57f, intensidad * .63f);
-        GUI.DrawTexture(new Rect(linterna.x, linterna.y - 70, 310, 140), haz);
+        GUI.DrawTexture(new Rect(0, -70, 226, 140), haz);
         GUI.matrix = previa;
     }
 
