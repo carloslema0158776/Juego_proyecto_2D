@@ -1,20 +1,26 @@
-# Parte C — Christian Guerrero
+# Túnel de vigilancia · Christian Guerrero
 
-Abre `Assets/Scenes/Tunel.unity` y pulsa **Play**. Usa WASD o las flechas, sigue las marcas del suelo y gira por el extremo de cada pasillo. El cono pasa a rojo mientras te detecta. Si sales a tiempo evitas el daño. Los refugios turquesa son puntos de reaparición. Recoge el rombo dorado y entra por la puerta turquesa. La distancia mínima a paso continuo es de unos 2 minutos y 15 segundos. La práctica comienza con tres vidas.
+## Cómo jugar
 
-## Para explicar el código
+En el menú **Aventura**, elige **Túnel**. Usa WASD o las flechas. Recorre los siete pasillos en zigzag y cruza por el extremo abierto de cada uno. Un haz rojo avisa que te está viendo. Si sales a tiempo, conservas la vida. Si te detecta, pierdes una vida y vuelves al último refugio turquesa. Al perder la última aparece la derrota.
 
-- **Encapsulamiento.** En `Foco` muestro `alcance`: el campo es privado y el setter de `Alcance` limita su valor entre 1 y 9. Puedo cambiar el alcance de un foco desde `MapaTunel.CrearFoco` para demostrar el efecto.
-- **Herencia y polimorfismo.** `MapaTunel` guarda focos fijos y giratorios en una `List<Foco>`. `NivelTunel` llama a `ActualizarFoco` por igual para ambos. Cada subclase calcula su dirección con su propia implementación de `Direccion`.
-- **Estados.** `Vigilando` pasa a `Alerta` cuando el jugador está dentro del cono y el rayo de detección no encuentra un muro. Si el jugador sale del haz vuelve a `Vigilando`. Si permanece, el nivel resta una vida.
-- **Corrutina.** `Enfriar` apaga temporalmente el foco mediante `WaitForSeconds`. Los demás focos y el movimiento siguen funcionando.
-- **Persistencia.** `DatosPartida` lleva escena, vidas, puntaje, segundos e identificadores de objetos. `GuardadoPartida` valida los datos, genera JSON con `JsonUtility` y escribe en `Application.persistentDataPath`. Primero escribe un temporal y después reemplaza el archivo anterior. `Continuar` lee y valida antes de restaurar y abrir la escena. Un archivo ausente, dañado o con datos inválidos devuelve un mensaje y deja disponible Jugar.
+Las 28 monedas son opcionales y valen 10 puntos cada una. La lente dorada del último pasillo vale 300 puntos y abre el portal turquesa que lleva al faro. Un recorrido con todas las monedas añade 580 puntos al puntaje con el que entraste.
 
-## Conexión con el proyecto del equipo
+## Qué mostrar en una defensa de 3 a 5 minutos
 
-1. El GameManager persistente implementa `IEstadoPartida` sobre sus vidas, puntaje e inventario existentes. `Capturar(nivel)` crea una copia de estos datos. `Restaurar(datos)` repone los valores y actualiza el HUD con los eventos existentes. El túnel encuentra ese gestor al arrancar y lo usa para restar vidas y registrar la lente.
-2. Cuando Carlos publique su interfaz, `PiezaTunel` debe implementar su firma de `IRecolectable`. La pieza ya registra `lente-del-faro` por 300 puntos a través del gestor. Desde la salida de Estación se carga `Tunel`.
-3. Conecta el botón del menú a `ContinuarPartida.Continuar`, asigna el GameManager en el Inspector y vincula `Mostrar Mensaje` con el texto del menú. Para guardar desde Puente o Estación, llama a `GuardadoPartida.Guardar(gameManager.Capturar(siguienteEscena), out mensaje)` después de registrar la pieza y antes de cargar el siguiente nivel.
-4. Incluye menú, niveles y escena final en el perfil de compilación. En el Inspector de `NivelTunel`, ajusta `Escena Final` y `Escena Menu` si el grupo usa nombres distintos de `Final` y `MenuPrincipal`. Para cerrar la integración, prueba Continuar después de salir del ejecutable, con archivo correcto, sin archivo y con JSON dañado. Prueba la derrota, la salida con la lente, el resumen final y la compilación Windows en un equipo sin Unity.
+| En Unity o en el código | Cómo explicarlo |
+| --- | --- |
+| Entra en un haz y sal cuando se ponga rojo. Abre **Foco.cs**. | La propiedad `Alcance` usa un campo privado con `[SerializeField]`. Su setter usa `Mathf.Clamp` para mantener el valor entre 1 y 9. |
+| Compara **FocoFijo.cs** y **FocoGiratorio.cs**. | Ambos heredan de `Foco` y sobrescriben `Direccion`. El nivel los recorre como una lista de focos. Cada objeto calcula su dirección según su clase. |
+| Permanece en un haz. Muestra el `switch` de **Foco.cs**. | El foco pasa de Vigilando a Alerta. Si transcurre el tiempo de aviso, se pierde una vida. La corrutina `Enfriar` espera con `yield return` antes de volver a vigilar. El jugador sigue moviéndose durante la espera. |
+| Recoge la lente. Abre **PiezaTunel.cs**. | Comparte el contrato `IRecolectable` con la pieza de Estación. La interfaz pide identificador, nombre y puntos. El túnel comprueba el identificador antes de añadirla al estado común. |
+| Activa un refugio, recoge una moneda, cierra el juego y pulsa **Continuar**. | `NivelTunel` pide una copia del estado con `Capturar`. Añade el número de refugio. `GuardadoPartida` valida los datos y escribe el JSON. Al cargar se restauran vidas, puntos, tiempo, objetos y refugio. La moneda ya recogida queda oculta. |
+| Muestra **GuardadoPartida.cs**, métodos `Guardar`, `Cargar` y `Continuar`. | Primero escribe un archivo temporal y luego reemplaza el anterior. Un archivo ausente o dañado produce un mensaje en el menú. Solo se restaura el estado y se cambia de escena cuando los datos son válidos. |
 
-Gráficos del explorador y las piezas del entorno de Kenney, de los paquetes ya importados en `Assets/Arte`.
+**Cambio corto para practicar en vivo.** En el Inspector de un foco, alarga el tiempo de alerta y entra otra vez en el haz. Antes de jugar, predice qué cambia y qué se conserva. El jugador debería disponer de más tiempo para escapar y seguir perdiendo una sola vida si permanece dentro.
+
+## Integración con el equipo
+
+El Túnel lee y modifica vidas, puntos y objetos mediante `IEstadoPartida`. Si se abre directamente desde Unity, utiliza el gestor de demostración para que se pueda jugar y llegar a `Final`. El gestor definitivo de Nicolás puede implementar el mismo contrato. Al copiar un `DatosPartida` restaurado debe conservar también `refugioTunel`. Los guardados anteriores comienzan en el primer refugio del nivel. Al perder la última vida puedes volver al menú e iniciar otra partida, o continuar el último guardado con vidas.
+
+Gráficos del explorador y del entorno de Kenney. Los tonos del ambiente, las pisadas, los motores y las monedas se generan en `AudioFaro`.
