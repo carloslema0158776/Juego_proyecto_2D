@@ -27,7 +27,7 @@ public sealed class NivelTunel : MonoBehaviour
     private bool completado;
     private bool Derrota => Vidas <= 0;
     private int Vidas => partida?.Vidas ?? vidasPractica;
-    private int Puntaje => partida?.Puntaje ?? (monedas * 10 + (recogida ? PiezaTunel.Puntos : 0));
+    private int Puntaje => partida?.Puntaje ?? (monedas * 10 + (recogida ? mapa.Pieza.Puntos : 0));
 
     private void Start()
     {
@@ -45,7 +45,7 @@ public sealed class NivelTunel : MonoBehaviour
         mapa.Construir();
         audioFaro = gameObject.AddComponent<AudioFaro>();
         audioFaro.Ambiente(new float[] { 0.5f, 0.75f, 0.6f, 0.67f }, 1.15f);
-        recogida = partida?.TieneObjeto(PiezaTunel.Id) ?? false;
+        recogida = partida?.TieneObjeto(mapa.Pieza.Id) ?? false;
         mapa.Pieza.gameObject.SetActive(!recogida);
         foreach (MonedaTunel moneda in mapa.Monedas)
             if (partida?.TieneObjeto(moneda.Id) == true)
