@@ -10,7 +10,8 @@ public sealed class PartidaDemostracion : MonoBehaviour, IEstadoPartida
     private void Awake() => DontDestroyOnLoad(gameObject);
     private void Update()
     {
-        if (datos != null && datos.vidas > 0 && SceneManager.GetActiveScene().name == "Tunel")
+        string escena = SceneManager.GetActiveScene().name;
+        if (datos != null && datos.vidas > 0 && escena is "Puente" or "Estacion" or "Tunel")
             datos.segundos += Time.deltaTime;
     }
     public bool TieneObjeto(string id) => datos.objetos.Contains(id);
