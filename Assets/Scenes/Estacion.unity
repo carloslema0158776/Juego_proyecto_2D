@@ -170,8 +170,8 @@ MonoBehaviour:
   reposo: {fileID: -412498761756640823, guid: 23df2a61306fdc64db691a7775af2c14, type: 3}
   pasoUno: {fileID: -7691096663412189274, guid: 3ab20fa8ee6986c4fbdb74a1b747825b, type: 3}
   pasoDos: {fileID: -3576788465335234342, guid: 45c29c065795bf041a43a30c308dd531, type: 3}
-  alcanzarMoneda: {fileID: -4207279953955545415, guid: 5b43763d1737ddc40b957a560e7f360a, type: 3}
-  guardarMoneda: {fileID: 3248292816563804666, guid: 46192c7f87768d840a5010b04cdfd026, type: 3}
+  alcanzarFicha: {fileID: -4207279953955545415, guid: 5b43763d1737ddc40b957a560e7f360a, type: 3}
+  guardarFicha: {fileID: 3248292816563804666, guid: 46192c7f87768d840a5010b04cdfd026, type: 3}
   celebrarPieza: {fileID: 8377695668838872193, guid: f05dd1e06163de0459068583977f4ea2, type: 3}
   trampas:
   - {fileID: 1533247663}
@@ -191,7 +191,7 @@ MonoBehaviour:
   - {fileID: 631818387}
   corazonLleno: {fileID: 4145867705145679658, guid: 7f238cfa847bf2c4787e49ed026a8ad8, type: 3}
   corazonVacio: {fileID: -210744323198487463, guid: 08e6a3bf2b1b3d54bb4b513684a2e3d5, type: 3}
-  monedas:
+  fichas:
   - {fileID: 1984377916}
   - {fileID: 1462925816}
   - {fileID: 1972465272}
@@ -223,7 +223,6 @@ MonoBehaviour:
   - {fileID: 1710779842}
   - {fileID: 329038308}
   - {fileID: 1361243112}
-  iconoMoneda: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
 --- !u!1 &9010
 GameObject:
   m_ObjectHideFlags: 0
@@ -813,7 +812,7 @@ GameObject:
   - component: {fileID: 35237365}
   - component: {fileID: 35237366}
   m_Layer: 0
-  m_Name: Moneda 7
+  m_Name: Ficha de puntos 7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -883,7 +882,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1101,7 +1100,7 @@ GameObject:
   - component: {fileID: 62410818}
   - component: {fileID: 62410819}
   m_Layer: 0
-  m_Name: Moneda 12
+  m_Name: Ficha de puntos 12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1171,7 +1170,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1940,7 +1939,7 @@ GameObject:
   m_Component:
   - component: {fileID: 232993139}
   m_Layer: 0
-  m_Name: Rastro este
+  m_Name: Rastro de fichas este
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2254,7 +2253,7 @@ GameObject:
   - component: {fileID: 329038307}
   - component: {fileID: 329038308}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 30
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2324,7 +2323,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -2748,7 +2747,7 @@ GameObject:
   - component: {fileID: 376023888}
   - component: {fileID: 376023889}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 24
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2818,7 +2817,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -19807,7 +19806,7 @@ GameObject:
   - component: {fileID: 428523931}
   - component: {fileID: 428523932}
   m_Layer: 0
-  m_Name: Moneda 9
+  m_Name: Ficha de puntos 9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19877,7 +19876,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -20175,7 +20174,7 @@ GameObject:
   - component: {fileID: 466455301}
   - component: {fileID: 466455302}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 28
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20245,7 +20244,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -20359,7 +20358,7 @@ GameObject:
   - component: {fileID: 505489778}
   - component: {fileID: 505489779}
   m_Layer: 0
-  m_Name: Moneda 18
+  m_Name: Ficha de puntos 18
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20429,7 +20428,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -20543,7 +20542,7 @@ GameObject:
   - component: {fileID: 510043975}
   - component: {fileID: 510043976}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 20
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20613,7 +20612,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -21048,7 +21047,7 @@ GameObject:
   - component: {fileID: 541083691}
   - component: {fileID: 541083692}
   m_Layer: 0
-  m_Name: Moneda 6
+  m_Name: Ficha de puntos 6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21118,7 +21117,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -21612,7 +21611,7 @@ GameObject:
   - component: {fileID: 603091009}
   - component: {fileID: 603091010}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 23
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21682,7 +21681,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -39223,7 +39222,7 @@ GameObject:
   - component: {fileID: 697257653}
   - component: {fileID: 697257654}
   m_Layer: 0
-  m_Name: Moneda 15
+  m_Name: Ficha de puntos 15
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39293,7 +39292,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -39882,7 +39881,7 @@ GameObject:
   - component: {fileID: 726917046}
   - component: {fileID: 726917047}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 26
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -39952,7 +39951,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -40158,7 +40157,7 @@ GameObject:
   - component: {fileID: 782673083}
   - component: {fileID: 782673084}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 19
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -40228,7 +40227,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -40998,7 +40997,7 @@ GameObject:
   - component: {fileID: 849994743}
   - component: {fileID: 849994744}
   m_Layer: 0
-  m_Name: Moneda 16
+  m_Name: Ficha de puntos 16
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41068,7 +41067,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -41182,7 +41181,7 @@ GameObject:
   - component: {fileID: 923713006}
   - component: {fileID: 923713007}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 22
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41252,7 +41251,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -42022,7 +42021,7 @@ GameObject:
   - component: {fileID: 984093403}
   - component: {fileID: 984093404}
   m_Layer: 0
-  m_Name: Moneda 4
+  m_Name: Ficha de puntos 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42092,7 +42091,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -42497,7 +42496,7 @@ GameObject:
   - component: {fileID: 1056084054}
   - component: {fileID: 1056084055}
   m_Layer: 0
-  m_Name: Moneda 14
+  m_Name: Ficha de puntos 14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42567,7 +42566,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -42865,7 +42864,7 @@ GameObject:
   - component: {fileID: 1158565756}
   - component: {fileID: 1158565757}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 21
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -42935,7 +42934,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -64834,7 +64833,7 @@ GameObject:
   - component: {fileID: 1351701613}
   - component: {fileID: 1351701614}
   m_Layer: 0
-  m_Name: Moneda 11
+  m_Name: Ficha de puntos 11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64904,7 +64903,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -64926,7 +64925,7 @@ GameObject:
   - component: {fileID: 1361243111}
   - component: {fileID: 1361243112}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 31
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64996,7 +64995,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -65766,7 +65765,7 @@ GameObject:
   - component: {fileID: 1462925815}
   - component: {fileID: 1462925816}
   m_Layer: 0
-  m_Name: Moneda 2
+  m_Name: Ficha de puntos 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65836,7 +65835,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -66000,7 +65999,7 @@ GameObject:
   - component: {fileID: 1492230323}
   - component: {fileID: 1492230324}
   m_Layer: 0
-  m_Name: Moneda 8
+  m_Name: Ficha de puntos 8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66070,7 +66069,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -67067,7 +67066,7 @@ GameObject:
   - component: {fileID: 1558414414}
   - component: {fileID: 1558414415}
   m_Layer: 0
-  m_Name: Moneda 17
+  m_Name: Ficha de puntos 17
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67137,7 +67136,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -67358,7 +67357,7 @@ GameObject:
   - component: {fileID: 1576414785}
   - component: {fileID: 1576414786}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 27
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67428,7 +67427,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -68089,7 +68088,7 @@ GameObject:
   - component: {fileID: 1710779841}
   - component: {fileID: 1710779842}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 29
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68159,7 +68158,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -68955,7 +68954,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1820689751}
   m_Layer: 0
-  m_Name: Rastro oeste
+  m_Name: Rastro de fichas oeste
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69374,7 +69373,7 @@ GameObject:
   - component: {fileID: 1871301546}
   - component: {fileID: 1871301547}
   m_Layer: 0
-  m_Name: Moneda 5
+  m_Name: Ficha de puntos 5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69444,7 +69443,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -69952,7 +69951,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1934433794}
   m_Layer: 0
-  m_Name: Monedas
+  m_Name: Fichas de puntos
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70595,7 +70594,7 @@ GameObject:
   - component: {fileID: 1972465271}
   - component: {fileID: 1972465272}
   m_Layer: 0
-  m_Name: Moneda 3
+  m_Name: Ficha de puntos 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70665,7 +70664,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -70687,7 +70686,7 @@ GameObject:
   - component: {fileID: 1984377915}
   - component: {fileID: 1984377916}
   m_Layer: 0
-  m_Name: Moneda 1
+  m_Name: Ficha de puntos 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70757,7 +70756,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -71447,7 +71446,7 @@ GameObject:
   - component: {fileID: 2046893666}
   - component: {fileID: 2046893667}
   m_Layer: 0
-  m_Name: Moneda
+  m_Name: Ficha de puntos 25
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71517,7 +71516,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -71539,7 +71538,7 @@ GameObject:
   - component: {fileID: 2060129812}
   - component: {fileID: 2060129813}
   m_Layer: 0
-  m_Name: Moneda 10
+  m_Name: Ficha de puntos 10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71609,7 +71608,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -71815,7 +71814,7 @@ GameObject:
   - component: {fileID: 2121509419}
   - component: {fileID: 2121509420}
   m_Layer: 0
-  m_Name: Moneda 13
+  m_Name: Ficha de puntos 13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71885,7 +71884,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 2491587035593152947, guid: b1db2e429a571074c999b34f061d1010, type: 3}
+  m_Sprite: {fileID: 1654692466164756085, guid: c523646589256d8448bd5800ed9e88e1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

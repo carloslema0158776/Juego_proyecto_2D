@@ -2,13 +2,15 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 
-// Controla el recorrido, las monedas y la bobina de la Estación. Autor: Carlos Lema.
+// Controla el recorrido, las fichas de puntos y la bobina de la Estación. Autor: Carlos Lema.
 public sealed class Estacion : MonoBehaviour
 {
     private enum Estado { Explorando, RecogiendoPieza, Derrota, Completada }
 
-    private const float DuracionMoneda = .34f;
+    private const float DuracionFicha = .34f;
+    private const int ValorFicha = 10;
     private const float DuracionPieza = .85f;
     private const float AlcanceBobina = 1.15f;
     private const float PausaDeDerrota = 1f;
@@ -22,8 +24,10 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite reposo;
     [SerializeField] private Sprite pasoUno;
     [SerializeField] private Sprite pasoDos;
-    [SerializeField] private Sprite alcanzarMoneda;
-    [SerializeField] private Sprite guardarMoneda;
+    [FormerlySerializedAs("alcanzarMoneda")]
+    [SerializeField] private Sprite alcanzarFicha;
+    [FormerlySerializedAs("guardarMoneda")]
+    [SerializeField] private Sprite guardarFicha;
     [SerializeField] private Sprite celebrarPieza;
 
     [SerializeField] private Trampa[] trampas;
@@ -31,10 +35,9 @@ public sealed class Estacion : MonoBehaviour
     [SerializeField] private Sprite corazonLleno;
     [SerializeField] private Sprite corazonVacio;
 
-    [SerializeField] private SpriteRenderer[] monedas;
-    [SerializeField] private Sprite iconoMoneda;
+    [FormerlySerializedAs("monedas")]
+    [SerializeField] private SpriteRenderer[] fichas;
 
-    private int monedasRecogidas;
     private Vector3 puntoDeReaparicion;
     private SpriteRenderer banderinActivo;
     private float finAnimacion;
@@ -75,7 +78,7 @@ public sealed class Estacion : MonoBehaviour
     {
         puntoDeReaparicion = explorador.position;
         spriteExplorador = explorador.GetComponent<SpriteRenderer>();
-        foreach (Sprite pose in new[] { reposo, pasoUno, pasoDos, alcanzarMoneda, guardarMoneda, celebrarPieza })
+        foreach (Sprite pose in new[] { reposo, pasoUno, pasoDos, alcanzarFicha, guardarFicha, celebrarPieza })
             pose.texture.filterMode = FilterMode.Point;
         camara = Camera.main;
         if (camara != null)
@@ -85,7 +88,7 @@ public sealed class Estacion : MonoBehaviour
 
     private void Update()
     {
-        AnimarMonedas(Time.timeSinceLevelLoad);
+        AnimarFichas(Time.timeSinceLevelLoad);
         Keyboard teclado = Keyboard.current;
         switch (estado)
         {
@@ -139,7 +142,7 @@ public sealed class Estacion : MonoBehaviour
         Vector2 posicion = Avanzar(origen, Vector2.right * avance.x);
         posicion = Avanzar(posicion, Vector2.up * avance.y);
         explorador.position = posicion;
-        RecogerMonedas();
+        RecogerFichas();
         Animar((posicion - origen).sqrMagnitude > 0.000001f, horizontal);
     }
 
@@ -156,34 +159,34 @@ public sealed class Estacion : MonoBehaviour
         return origen + avance.normalized * distancia;
     }
 
-    private void AnimarMonedas(float segundos)
+    private void AnimarFichas(float segundos)
     {
-        for (int i = 0; i < monedas.Length; i++)
+        for (int i = 0; i < fichas.Length; i++)
         {
-            SpriteRenderer moneda = monedas[i];
-            if (!moneda.enabled)
+            SpriteRenderer ficha = fichas[i];
+            if (!ficha.enabled)
                 continue;
 
-            Vector3 escala = moneda.transform.localScale;
+            Vector3 escala = ficha.transform.localScale;
             float giro = Mathf.Abs(Mathf.Cos(segundos * 5.5f + i * .6f));
             escala.x = escala.y * Mathf.Lerp(.18f, 1f, giro);
-            moneda.transform.localScale = escala;
+            ficha.transform.localScale = escala;
         }
     }
 
-    private void RecogerMonedas()
+    private void RecogerFichas()
     {
-        foreach (SpriteRenderer moneda in monedas)
+        foreach (SpriteRenderer ficha in fichas)
         {
-            if (!moneda.enabled)
+            if (!ficha.enabled)
                 continue;
 
-            if (DistanciaCuadrada(moneda.transform) > .48f * .48f)
+            if (DistanciaCuadrada(ficha.transform) > .48f * .48f)
                 continue;
 
-            moneda.enabled = false;
-            monedasRecogidas++;
-            finAnimacion = Time.time + DuracionMoneda;
+            ficha.enabled = false;
+            SumarPuntos(ValorFicha);
+            finAnimacion = Time.time + DuracionFicha;
         }
     }
 
@@ -195,9 +198,9 @@ public sealed class Estacion : MonoBehaviour
         tiempoCaminar = caminando ? tiempoCaminar + Time.deltaTime : 0f;
         float restante = finAnimacion - Time.time;
         if (estado == Estado.RecogiendoPieza)
-            spriteExplorador.sprite = restante > DuracionPieza - .30f ? guardarMoneda : celebrarPieza;
+            spriteExplorador.sprite = restante > DuracionPieza - .30f ? guardarFicha : celebrarPieza;
         else if (restante > 0f)
-            spriteExplorador.sprite = restante > DuracionMoneda * .5f ? alcanzarMoneda : guardarMoneda;
+            spriteExplorador.sprite = restante > DuracionFicha * .5f ? alcanzarFicha : guardarFicha;
         else if (caminando)
             spriteExplorador.sprite = Mathf.FloorToInt(tiempoCaminar * 9f) % 2 == 0 ? pasoUno : pasoDos;
         else
@@ -265,15 +268,18 @@ public sealed class Estacion : MonoBehaviour
             : "Regresaste al banderín con la vida llena.";
     }
 
+    private void SumarPuntos(int cantidad)
+    {
+        if (sumarPuntos != null)
+            sumarPuntos(cantidad);
+        else
+            puntosLocales += cantidad;
+    }
+
     private void RecogerPieza()
     {
         if (inventario.Agregar(pieza))
-        {
-            if (sumarPuntos != null)
-                sumarPuntos(pieza.Puntos);
-            else
-                puntosLocales += pieza.Puntos;
-        }
+            SumarPuntos(pieza.Puntos);
 
         pieza.gameObject.SetActive(false);
         estado = Estado.RecogiendoPieza;
@@ -313,15 +319,13 @@ public sealed class Estacion : MonoBehaviour
         GUI.Label(new Rect(30, 19, ancho - 24, 28), "ESTACIÓN SUBTERRÁNEA", titulo);
         GUI.Label(new Rect(30, 47, ancho - 24, 22), progreso);
         GUI.Label(new Rect(30, 68, ancho - 24, 22), instruccion);
-        if (leerVidas == null && Screen.width >= 620)
+        if (sumarPuntos == null)
         {
             var datos = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight };
-            GUI.Label(new Rect(panel.xMax - 270, 47, 174, 22), $"Puntos {puntosLocales}", datos);
+            GUI.Label(new Rect(panel.xMax - 160, 47, 146, 22), $"Puntos {puntosLocales}", datos);
         }
 
         DibujarCorazones(panel);
-        DibujarIcono(iconoMoneda, new Rect(panel.xMax - 79, 47, 22, 22));
-        GUI.Label(new Rect(panel.xMax - 52, 47, 40, 22), monedasRecogidas.ToString());
     }
 
     private string TextoDeProgreso()
