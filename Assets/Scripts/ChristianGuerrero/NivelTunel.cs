@@ -20,9 +20,9 @@ public sealed class NivelTunel : MonoBehaviour
     private bool guardarAvance;
     private float reaparicion;
     private float tiempo;
-    private float hastaAviso;
-    private string aviso = "";
-    private int monedas;
+    private string errorGuardado = "";
+    [SerializeField] private Sprite corazonLleno;
+    [SerializeField] private Sprite corazonVacio;
     private bool recogida;
     private bool completado;
     private bool Derrota => Vidas <= 0;
@@ -45,7 +45,6 @@ public sealed class NivelTunel : MonoBehaviour
             if (partida.TieneObjeto(moneda.Id))
             {
                 moneda.gameObject.SetActive(false);
-                monedas++;
             }
         MoverCamara();
     }
@@ -83,7 +82,6 @@ public sealed class NivelTunel : MonoBehaviour
             if (!moneda.gameObject.activeSelf || Vector2.Distance(mapa.Jugador.position, moneda.transform.position) > 0.82f)
                 continue;
             moneda.gameObject.SetActive(false);
-            monedas++;
             partida.RegistrarObjeto(moneda.Id, 10);
             guardarAvance = true;
             audioFaro.Moneda();
@@ -94,7 +92,6 @@ public sealed class NivelTunel : MonoBehaviour
             recogida = true;
             mapa.Pieza.Recoger(partida);
             guardarAvance = true;
-            Avisar("Lente recuperada. Entra por la puerta iluminada.");
         }
 
         if (guardarAvance)
@@ -103,16 +100,11 @@ public sealed class NivelTunel : MonoBehaviour
             DatosPartida datos = partida.Capturar(gameObject.scene.name);
             datos.refugioTunel = refugioActual;
             if (!GuardadoPartida.Guardar(datos, out string mensaje))
-                Avisar(mensaje);
+                errorGuardado = mensaje;
         }
 
-        if (Vector2.Distance(mapa.Jugador.position, mapa.Salida) < 1.1f)
-        {
-            if (recogida)
-                Completar();
-            else if (Time.time > hastaAviso)
-                Avisar("Recoge la lente dorada para abrir la salida.");
-        }
+        if (recogida && Vector2.Distance(mapa.Jugador.position, mapa.Salida) < 1.1f)
+            Completar();
     }
 
     private void LeerMovimiento()
@@ -160,7 +152,6 @@ public sealed class NivelTunel : MonoBehaviour
         {
             refugioActual++;
             guardarAvance = true;
-            Avisar("Refugio activado");
         }
     }
 
@@ -174,7 +165,6 @@ public sealed class NivelTunel : MonoBehaviour
         mapa.Jugador.position = mapa.Refugios[refugioActual];
         audioFaro.Alarma();
         reaparicion = Time.time + 1.3f;
-        Avisar("Te detectaron. Volviste al último refugio.");
     }
 
     private void Completar()
@@ -187,22 +177,21 @@ public sealed class NivelTunel : MonoBehaviour
         DatosPartida datos = partida.Capturar(escenaFinal);
         if (!GuardadoPartida.Guardar(datos, out string mensaje))
         {
-            Avisar(mensaje);
+            errorGuardado = mensaje;
             return;
         }
 
         SceneManager.LoadScene(escenaFinal);
     }
 
-    private void Avisar(string mensaje)
-    {
-        aviso = mensaje;
-        hastaAviso = Time.time + 3.5f;
-    }
-
     private void OnGUI()
     {
         if (mapa == null)
+            return;
+
+        HUD.Instancia.Cabecera("TÚNEL DE VIGILANCIA", "Recolecta las monedas y encuentra el tesoro",
+            "WASD o flechas para moverte", corazonLleno, corazonVacio);
+        if (!Derrota && !completado)
             return;
 
         const float ancho = 960;
@@ -212,28 +201,14 @@ public sealed class NivelTunel : MonoBehaviour
             new Vector3((Screen.width - ancho * escala) * 0.5f, (Screen.height - alto * escala) * 0.5f),
             Quaternion.identity, Vector3.one * escala);
 
-        Panel(new Rect(20, 18, 390, 80));
-        Texto(new Rect(35, 27, 370, 32), "TÚNEL DE VIGILANCIA", 24, new Color32(99, 247, 209, 255));
-        Texto(new Rect(35, 60, 370, 24),
-            "El faro de la quebrada",
-            16, Color.white);
-        Panel(new Rect(718, 18, 222, 80));
-        Texto(new Rect(734, 28, 183, 30), $"Refugio {refugioActual + 1}  ·  ◈ {monedas}", 21, Color.white);
-        Texto(new Rect(734, 62, 183, 24), recogida ? "Lente recuperada" : "Busca la lente dorada", 15, Color.white);
-
-        Panel(new Rect(20, 474, 920, 46));
-        string instrucciones = recogida ? "Lleva la lente al portal turquesa."
-            : "WASD o flechas   ·   Evita los haces   ·   Sigue el pasillo hasta la lente";
-        Texto(new Rect(35, 484, 890, 30), Time.time < hastaAviso ? aviso : instrucciones, 18, Color.white);
-
-        if (!Derrota && !completado)
-            return;
-
         Panel(new Rect(252, 160, 456, 225));
         string titulo = Derrota ? "Sin vidas" : "Lente recuperada";
         Texto(new Rect(277, 179, 403, 42), titulo, 34, Color.white);
         int segundos = Mathf.FloorToInt(tiempo);
         Texto(new Rect(280, 227, 400, 30), $"Puntos {Puntaje}   ·   Tiempo {segundos / 60:00}:{segundos % 60:00}", 20, Color.white);
+
+        if (completado)
+            Texto(new Rect(280, 260, 415, 32), errorGuardado, 15, Color.white);
 
         bool volverAlSelector = Derrota || (completado && !Application.CanStreamedLevelBeLoaded(escenaFinal));
         if (volverAlSelector && Application.CanStreamedLevelBeLoaded(escenaMenu) &&

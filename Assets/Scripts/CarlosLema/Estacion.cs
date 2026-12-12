@@ -312,27 +312,10 @@ public sealed class Estacion : MonoBehaviour
 
     private void OnGUI()
     {
-        float ancho = Mathf.Max(240, Screen.width - 36);
-        var panel = new Rect(18, 14, ancho, 82);
-        DibujarFondo(panel, ColorPanel);
-        DibujarFondo(new Rect(panel.x, panel.y, 3, panel.height), new Color(.48f, .84f, 1f));
-
         string instruccion = estado == Estado.Derrota
             ? (PuedeReaparecer ? "Te quedaste sin vidas. Reapareciendo…" : "Te quedaste sin vidas.")
             : aviso;
-        string progreso = TextoDeProgreso();
-
-        var titulo = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
-        GUI.Label(new Rect(30, 19, ancho - 24, 28), "ESTACIÓN SUBTERRÁNEA", titulo);
-        GUI.Label(new Rect(30, 47, ancho - 24, 22), progreso);
-        GUI.Label(new Rect(30, 68, ancho - 24, 22), instruccion);
-        if (sumarPuntos == null)
-        {
-            var datos = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight };
-            GUI.Label(new Rect(panel.xMax - 160, 47, 146, 22), $"Puntos {puntosLocales}", datos);
-        }
-
-        DibujarCorazones(panel);
+        HUD.Instancia.Cabecera("ESTACIÓN SUBTERRÁNEA", TextoDeProgreso(), instruccion, corazonLleno, corazonVacio);
     }
 
     private string TextoDeProgreso()
@@ -345,37 +328,5 @@ public sealed class Estacion : MonoBehaviour
                 + (leerVidas == null ? "   ·   R para volver a jugar" : ""),
             _ => "WASD / Flechas · Mover     E · Interactuar"
         };
-    }
-
-    private void DibujarCorazones(Rect panel)
-    {
-        int vidas = Vidas;
-        maxCorazones = Mathf.Max(maxCorazones, vidas);
-        const float tamano = 22f;
-        const float espacio = 26f;
-        for (int i = 0; i < maxCorazones; i++)
-        {
-            Sprite corazon = i < vidas ? corazonLleno : corazonVacio;
-            float x = panel.xMax - 12f - maxCorazones * espacio + i * espacio;
-            DibujarIcono(corazon, new Rect(x, 21f, tamano, tamano));
-        }
-    }
-
-    private static readonly Color ColorPanel = new(.06f, .10f, .16f, .95f);
-
-    private static void DibujarFondo(Rect rectangulo, Color color)
-    {
-        GUI.color = color;
-        GUI.DrawTexture(rectangulo, Texture2D.whiteTexture);
-        GUI.color = Color.white;
-    }
-
-    private static void DibujarIcono(Sprite icono, Rect sitio)
-    {
-        Texture2D textura = icono.texture;
-        Rect recorte = icono.textureRect;
-        var uv = new Rect(recorte.x / textura.width, recorte.y / textura.height,
-            recorte.width / textura.width, recorte.height / textura.height);
-        GUI.DrawTextureWithTexCoords(sitio, textura, uv);
     }
 }

@@ -184,6 +184,8 @@ MonoBehaviour:
   velocidad: 4.55
   escenaFinal: Final
   escenaMenu: MenuPrincipal
+  corazonLleno: {fileID: 4145867705145679658, guid: 7f238cfa847bf2c4787e49ed026a8ad8, type: 3}
+  corazonVacio: {fileID: -210744323198487463, guid: 08e6a3bf2b1b3d54bb4b513684a2e3d5, type: 3}
   vidasDePractica: 3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
