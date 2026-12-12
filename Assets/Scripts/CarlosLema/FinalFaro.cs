@@ -16,9 +16,8 @@ public sealed class FinalFaro : MonoBehaviour
     private Texture2D amanecer;
     private Texture2D haz;
     private DatosPartida resumen;
-    private readonly List<string> objetos = new();
+    private List<string> objetos = new();
     private float entrada;
-    private Vector2 desplazamiento;
 
     private void Start()
     {
@@ -32,8 +31,7 @@ public sealed class FinalFaro : MonoBehaviour
         if (resumen?.objetos == null)
             return;
 
-        foreach (string id in resumen.objetos)
-            objetos.Add(NombreObjeto(id));
+        objetos = Inventario.ResumenPorNivel(resumen.objetos);
     }
 
     private DatosPartida LeerPartida()
@@ -85,7 +83,7 @@ public sealed class FinalFaro : MonoBehaviour
 
         DibujarDato(58, "Puntaje", resumen == null ? "—" : resumen.puntaje.ToString());
         DibujarDato(258, "Tiempo", resumen == null ? "—" : FormatoTiempo(resumen.segundos));
-        PaisajeFaro.Texto(new Rect(59, 240, 390, 28), "Objetos recuperados", 19, Color.white);
+        PaisajeFaro.Texto(new Rect(59, 240, 390, 28), "Objetos por nivel", 19, Color.white);
         DibujarObjetos();
 
         if (PaisajeFaro.Boton(430, "Volver al menú"))
@@ -108,33 +106,18 @@ public sealed class FinalFaro : MonoBehaviour
             return;
         }
 
-        var area = new Rect(59, 273, 391, 136);
-        var contenido = new Rect(0, 0, 366, objetos.Count * 32);
-        desplazamiento = GUI.BeginScrollView(area, desplazamiento, contenido);
         for (int i = 0; i < objetos.Count; i++)
         {
-            float y = i * 32;
-            PaisajeFaro.Caja(new Rect(0, y + 5, 3, 19), Oro);
-            PaisajeFaro.Texto(new Rect(12, y, 345, 28), objetos[i], 17, TextoSuave);
+            float y = 276 + i * 40;
+            PaisajeFaro.Caja(new Rect(59, y + 5, 3, 19), Oro);
+            PaisajeFaro.Texto(new Rect(71, y, 374, 28), objetos[i], 17, TextoSuave);
         }
-        GUI.EndScrollView();
     }
 
     private static string FormatoTiempo(float tiempo)
     {
         int segundos = Mathf.FloorToInt(Mathf.Max(0f, tiempo));
         return $"{segundos / 60:00}:{segundos % 60:00}";
-    }
-
-    private static string NombreObjeto(string id)
-    {
-        return id switch
-        {
-            "estacion" => "Bobina de la estación",
-            "lente-del-faro" => "Lente del faro",
-            "puente" => "Pieza del puente",
-            _ => id.Replace('-', ' ').Replace('_', ' ')
-        };
     }
 
     private static void ApagarLinterna(Texture2D imagen)
