@@ -2,7 +2,13 @@
 
 Reparto inicial del 9 de diciembre de 2026. Registrar con fecha cualquier cambio de responsable.
 
-**Propuesta de juego — El faro de la quebrada.** Un explorador recupera tres piezas para encender un faro. El recorrido es Menú principal → Puente → Estación → Túnel → Escena final. Confirmar en clase que la temática sea distinta a la de los demás grupos.
+**Aventura — El faro de la quebrada.** Un explorador recupera tres piezas para encender un faro. El recorrido es Menú principal → Puente → Estación → Túnel → Escena final. Confirmar en clase que la temática sea distinta a la de los demás grupos.
+
+## Cómo jugar
+
+Abre `Assets/Scenes/MenuPrincipal.unity` en Unity 6000.6.8f1 y pulsa Play. En Windows, extrae todo el ZIP y abre `Aventura.exe`. Para jugar las cinco pantallas, elige **Puente**. Muévete con WASD o las flechas. En Estación, pulsa **E** junto a la bobina. En Túnel, recoge la lente dorada y entra al portal turquesa.
+
+Pulsa **Esc** para guardar y regresar al menú. Con **Continuar** vuelves al nivel y a la posición guardados con tus vidas, puntos, objetos y tiempo. Elegir otra tarjeta reemplaza la única partida guardada.
 
 ## Reparto de los tres integrantes
 
