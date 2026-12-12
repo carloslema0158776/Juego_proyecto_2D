@@ -43,7 +43,7 @@ public sealed class MenuPrincipal : MonoBehaviour
         {
             PaisajeFaro.Caja(new Rect(196, 165, 570, 288), new Color32(22, 38, 66, 250));
             PaisajeFaro.Texto(new Rect(225, 183, 510, 165),
-                "Créditos\nNicolás Pazos · Puente\nCarlos Lema · Estación\nChristian Guerrero · Túnel\nGráficos 2D de Kenney.", 23, Color.white);
+                "Créditos\nNicolás Pazos · Puente\nCarlos Lema · Estación\nChristian Guerrero · Túnel\nGráficos 2D de Kenney.\nAudio de la Estación · Síntesis original", 23, Color.white);
             if (GUI.Button(new Rect(328, 369, 308, 48), "Volver al selector")) creditos = false;
             return;
         }
