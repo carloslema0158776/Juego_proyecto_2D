@@ -1,16 +1,17 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-// Muestra las vidas y el puntaje del GameManager en las escenas de juego — Nicolás Pazos.
+// Muestra las vidas (corazones) y el puntaje del GameManager en los niveles que lo activan — Nicolás Pazos.
 [RequireComponent(typeof(GameManager))]
 public sealed class HUD : MonoBehaviour
 {
-    private static readonly List<string> EscenasConHud = new List<string> { "Puente", "Estacion", "Tunel" };
+    private const float TamanoCorazon = 22f;
+    private const float EspacioCorazon = 26f;
 
     private GameManager gestor;
     private int vidas;
     private int puntaje;
+    private Sprite corazonLleno;
+    private Sprite corazonVacio;
 
     private void OnEnable()
     {
@@ -29,6 +30,20 @@ public sealed class HUD : MonoBehaviour
         gestor.OnPuntajeCambiado -= ActualizarPuntaje;
     }
 
+    // El nivel activa el HUD y le pasa las imágenes de los corazones.
+    public void Mostrar(Sprite lleno, Sprite vacio)
+    {
+        corazonLleno = lleno;
+        corazonVacio = vacio;
+    }
+
+    // El nivel lo apaga al cerrarse, para que no se dibuje en otras escenas.
+    public void Ocultar()
+    {
+        corazonLleno = null;
+        corazonVacio = null;
+    }
+
     private void ActualizarVidas(int nuevasVidas)
     {
         vidas = nuevasVidas;
@@ -41,16 +56,31 @@ public sealed class HUD : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!EscenasConHud.Contains(SceneManager.GetActiveScene().name))
+        if (corazonLleno == null || corazonVacio == null)
             return;
 
-        var zona = new Rect(20, Screen.height * 0.21f, 210, 32);
-        GUI.color = new Color(0.035f, 0.07f, 0.12f, 0.95f);
-        GUI.DrawTexture(zona, Texture2D.whiteTexture);
-        GUI.color = Color.white;
+        // Se dibuja encima del panel del nivel.
+        GUI.depth = -1;
 
-        var estilo = new GUIStyle(GUI.skin.label) { fontSize = 17, alignment = TextAnchor.MiddleCenter };
-        estilo.normal.textColor = Color.white;
-        GUI.Label(zona, $"Vidas {vidas}   ·   Puntos {puntaje}", estilo);
+        int totalCorazones = Mathf.Max(GameManager.VidasIniciales, vidas);
+        float derecha = Screen.width - 30f;
+        for (int i = 0; i < totalCorazones; i++)
+        {
+            Sprite corazon = i < vidas ? corazonLleno : corazonVacio;
+            float x = derecha - totalCorazones * EspacioCorazon + i * EspacioCorazon;
+            DibujarIcono(corazon, new Rect(x, 21f, TamanoCorazon, TamanoCorazon));
+        }
+
+        var estilo = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight };
+        GUI.Label(new Rect(derecha - 146f, 47f, 146f, 22f), $"Puntos {puntaje}", estilo);
+    }
+
+    private static void DibujarIcono(Sprite icono, Rect sitio)
+    {
+        Texture2D textura = icono.texture;
+        Rect recorte = icono.textureRect;
+        var uv = new Rect(recorte.x / textura.width, recorte.y / textura.height,
+            recorte.width / textura.width, recorte.height / textura.height);
+        GUI.DrawTextureWithTexCoords(sitio, textura, uv);
     }
 }

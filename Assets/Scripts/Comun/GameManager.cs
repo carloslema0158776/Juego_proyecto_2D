@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 // Conserva vidas, puntaje, tiempo y objetos de la partida entre escenas — Nicolás Pazos.
 public sealed class GameManager : MonoBehaviour, IEstadoPartida
 {
-    private const int VidasIniciales = 3;
+    public const int VidasIniciales = 3;
     private static readonly List<string> EscenasDeJuego = new List<string> { "Puente", "Estacion", "Tunel" };
 
     private int vidas;
