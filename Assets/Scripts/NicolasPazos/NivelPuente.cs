@@ -30,6 +30,7 @@ public sealed class NivelPuente : MonoBehaviour
     private readonly List<Vector2> puntosDeControl = new List<Vector2>();
 
     private GameManager gestor;
+    private GuardadoNivel guardado;
     private AudioFaro audioFaro;
     private Camera camara;
     private Sprite cuadrado;
@@ -60,7 +61,35 @@ public sealed class NivelPuente : MonoBehaviour
         CrearCamara();
         ConstruirNivel();
         CrearJugador();
+        guardado = gameObject.AddComponent<GuardadoNivel>();
+        guardado.PrepararPosicion = GuardarPlataforma;
+        DatosPartida datos = guardado.Iniciar(jugador);
+        puntoActual = puntosDeControl[Mathf.Clamp(guardado.PuntoControl, 0, puntosDeControl.Count - 1)];
+        if (datos != null && datos.plataforma > 0 && datos.plataforma <= plataformas.Count)
+            plataformas[datos.plataforma - 1].RestaurarAvance(datos.avancePlataforma);
+        if (!EstaSobreSuelo(jugador.position))
+            jugador.position = puntoActual;
+        foreach (GameObject moneda in monedas)
+            moneda.SetActive(!gestor.TieneObjeto(moneda.name));
         aviso = "WASD o flechas. Súbete a las plataformas para cruzar la quebrada.";
+    }
+
+    private void GuardarPlataforma(DatosPartida datos)
+    {
+        if (cayendo)
+        {
+            datos.x = puntoActual.x;
+            datos.y = puntoActual.y;
+            return;
+        }
+        for (int i = 0; i < plataformas.Count; i++)
+        {
+            if (!plataformas[i].Contiene(jugador.position))
+                continue;
+            datos.plataforma = i + 1;
+            datos.avancePlataforma = plataformas[i].Avance;
+            break;
+        }
     }
 
     // ---------- Construcción del nivel ----------
@@ -146,7 +175,7 @@ public sealed class NivelPuente : MonoBehaviour
 
     private void CrearMoneda(Vector2 posicion)
     {
-        SpriteRenderer moneda = Figura("Moneda", posicion, new Vector2(0.4f, 0.4f), ColorDorado, 2);
+        SpriteRenderer moneda = Figura($"moneda-puente-{monedas.Count + 1}", posicion, new Vector2(0.4f, 0.4f), ColorDorado, 2);
         moneda.transform.rotation = Quaternion.Euler(0, 0, 45);
         monedas.Add(moneda.gameObject);
     }
@@ -252,7 +281,8 @@ public sealed class NivelPuente : MonoBehaviour
             if (moneda.activeSelf && Vector2.Distance(jugador.position, moneda.transform.position) < 0.6f)
             {
                 moneda.SetActive(false);
-                gestor.SumarPuntos(PuntosPorMoneda);
+                gestor.RegistrarObjeto(moneda.name, PuntosPorMoneda);
+                guardado.Guardar();
                 audioFaro.Moneda();
             }
         }
@@ -266,6 +296,8 @@ public sealed class NivelPuente : MonoBehaviour
             if (punto.x > puntoActual.x && jugador.position.x >= punto.x)
             {
                 puntoActual = punto;
+                guardado.PuntoControl = puntosDeControl.IndexOf(punto);
+                guardado.Guardar();
                 aviso = "Punto de control activado.";
             }
         }
@@ -291,6 +323,7 @@ public sealed class NivelPuente : MonoBehaviour
         jugador.localScale = escalaJugador;
         aviso = "Caíste a la quebrada. Perdiste una vida.";
         cayendo = false;
+        guardado.Guardar();
     }
 
     // Corrutina: registra la pieza, guarda el avance y abre la Estación.
@@ -299,14 +332,13 @@ public sealed class NivelPuente : MonoBehaviour
         completado = true;
         gestor.RegistrarObjeto(pieza.Id, pieza.Puntos);
         pieza.gameObject.SetActive(false);
+        guardado.MarcarVictoria(siguienteEscena);
         audioFaro.Moneda();
         aviso = "¡Pieza del puente recuperada! Rumbo a la Estación...";
 
         yield return new WaitForSeconds(2f);
 
-        if (!GuardadoPartida.Guardar(gestor.Capturar(siguienteEscena), out string mensaje))
-            Debug.LogWarning(mensaje);
-        SceneManager.LoadScene(siguienteEscena);
+        guardado.Avanzar();
     }
 
     // ---------- Interfaz ----------

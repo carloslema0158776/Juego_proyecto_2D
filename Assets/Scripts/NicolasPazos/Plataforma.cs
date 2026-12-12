@@ -31,6 +31,13 @@ public abstract class Plataforma : MonoBehaviour
     }
 
     public EstadoPlataforma Estado => estado;
+    public float Avance => avance;
+
+    public void RestaurarAvance(float valor)
+    {
+        avance = Mathf.Clamp(valor, 0, Distancia);
+        transform.position = inicio + Direccion() * avance;
+    }
 
     // Cada subclase decide hacia dónde se mueve.
     protected abstract Vector2 Direccion();
