@@ -164,6 +164,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c039adb6d13486ca0eba6694d9d3bfb, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  explorador: {fileID: 2800000, guid: 3d8a04e8a669dab41aeeb82ad430cd06, type: 3}
+  exploradorPaso: {fileID: 2800000, guid: 3ab20fa8ee6986c4fbdb74a1b747825b, type: 3}
+  materialSinLuz: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  velocidad: 3.5
+  siguienteEscena: Estacion
+  escenaMenu: MenuPrincipal
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
