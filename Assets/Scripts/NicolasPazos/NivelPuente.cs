@@ -20,6 +20,8 @@ public sealed class NivelPuente : MonoBehaviour
     [SerializeField] private Texture2D explorador = null;
     [SerializeField] private Texture2D exploradorPaso = null;
     [SerializeField] private Material materialSinLuz = null;
+    [SerializeField] private Sprite corazonLleno = null;
+    [SerializeField] private Sprite corazonVacio = null;
     [SerializeField] private float velocidad = 3.5f;
     [SerializeField] private string siguienteEscena = "Estacion";
     [SerializeField] private string escenaMenu = "MenuPrincipal";
@@ -71,7 +73,7 @@ public sealed class NivelPuente : MonoBehaviour
             jugador.position = puntoActual;
         foreach (GameObject moneda in monedas)
             moneda.SetActive(!gestor.TieneObjeto(moneda.name));
-        aviso = "WASD o flechas. Súbete a las plataformas para cruzar la quebrada.";
+        aviso = "WASD o flechas para moverte · Súbete a las plataformas";
     }
 
     private void GuardarPlataforma(DatosPartida datos)
@@ -345,12 +347,8 @@ public sealed class NivelPuente : MonoBehaviour
 
     private void OnGUI()
     {
-        Panel(new Rect(20, 18, 390, 80));
-        Texto(new Rect(35, 27, 370, 32), "PUENTE DE LA QUEBRADA", 24, ColorDorado);
-        Texto(new Rect(35, 60, 370, 24), "Recoge la pieza dorada al final del puente", 16, Color.white);
-
-        Panel(new Rect(20, Screen.height - 64, Screen.width - 40, 46));
-        Texto(new Rect(35, Screen.height - 56, Screen.width - 70, 30), aviso, 18, Color.white);
+        string objetivo = completado ? "Pieza del puente en el inventario" : "Cruza la quebrada y recoge la pieza dorada";
+        HUD.Instancia.Cabecera("PUENTE DE LA QUEBRADA", objetivo, aviso, corazonLleno, corazonVacio);
 
         if (!Derrota)
             return;

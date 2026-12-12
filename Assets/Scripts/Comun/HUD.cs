@@ -1,16 +1,16 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-// Muestra las vidas y el puntaje del GameManager en las escenas de juego — Nicolás Pazos.
+// Muestra las vidas (corazones) y el puntaje del GameManager en los niveles que lo activan — Nicolás Pazos.
 [RequireComponent(typeof(GameManager))]
 public sealed class HUD : MonoBehaviour
 {
     public static HUD Instancia { get; private set; }
+    private const float TamanoCorazon = 22f;
+    private const float EspacioCorazon = 26f;
 
     private GameManager gestor;
     private int vidas;
     private int puntaje;
-
     private void OnEnable()
     {
         Instancia = this;
@@ -39,21 +39,6 @@ public sealed class HUD : MonoBehaviour
         puntaje = nuevoPuntaje;
     }
 
-    private void OnGUI()
-    {
-        if (SceneManager.GetActiveScene().name != "Puente")
-            return;
-
-        var zona = new Rect(20, Screen.height * 0.21f, 210, 32);
-        GUI.color = new Color(0.035f, 0.07f, 0.12f, 0.95f);
-        GUI.DrawTexture(zona, Texture2D.whiteTexture);
-        GUI.color = Color.white;
-
-        var estilo = new GUIStyle(GUI.skin.label) { fontSize = 17, alignment = TextAnchor.MiddleCenter };
-        estilo.normal.textColor = Color.white;
-        GUI.Label(zona, $"Vidas {vidas}   ·   Puntos {puntaje}", estilo);
-    }
-
     public void Cabecera(string nombre, string objetivo, string controles, Sprite lleno, Sprite vacio)
     {
         float ancho = Mathf.Max(240, Screen.width - 36);
@@ -71,14 +56,12 @@ public sealed class HUD : MonoBehaviour
 
     private void DibujarCorazones(Rect panel, Sprite corazonLleno, Sprite corazonVacio)
     {
-        int maxCorazones = Mathf.Max(3, vidas);
-        const float tamano = 22f;
-        const float espacio = 26f;
+        int maxCorazones = Mathf.Max(GameManager.VidasIniciales, vidas);
         for (int i = 0; i < maxCorazones; i++)
         {
             Sprite corazon = i < vidas ? corazonLleno : corazonVacio;
-            float x = panel.xMax - 12f - maxCorazones * espacio + i * espacio;
-            DibujarIcono(corazon, new Rect(x, 21f, tamano, tamano));
+            float x = panel.xMax - 12f - maxCorazones * EspacioCorazon + i * EspacioCorazon;
+            DibujarIcono(corazon, new Rect(x, 21f, TamanoCorazon, TamanoCorazon));
         }
     }
 

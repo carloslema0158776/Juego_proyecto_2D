@@ -167,6 +167,8 @@ MonoBehaviour:
   explorador: {fileID: 2800000, guid: 3d8a04e8a669dab41aeeb82ad430cd06, type: 3}
   exploradorPaso: {fileID: 2800000, guid: 3ab20fa8ee6986c4fbdb74a1b747825b, type: 3}
   materialSinLuz: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  corazonLleno: {fileID: 4145867705145679658, guid: 7f238cfa847bf2c4787e49ed026a8ad8, type: 3}
+  corazonVacio: {fileID: -210744323198487463, guid: 08e6a3bf2b1b3d54bb4b513684a2e3d5, type: 3}
   velocidad: 3.5
   siguienteEscena: Estacion
   escenaMenu: MenuPrincipal
