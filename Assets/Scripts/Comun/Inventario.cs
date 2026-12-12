@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Registra piezas únicas y las ordena para el resumen de la partida.
+// Registra piezas únicas y las ordena para el resumen de la partida — Carlos Lema.
 [Serializable]
 public sealed class Inventario
 {

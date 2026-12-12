@@ -1,4 +1,4 @@
-// Describe los datos que aporta un objeto al inventario.
+// Describe los datos que aporta un objeto al inventario — Carlos Lema.
 public interface IRecolectable
 {
     string Id { get; }

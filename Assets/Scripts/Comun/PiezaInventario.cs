@@ -1,6 +1,6 @@
 using System;
 
-// Guarda una copia de los datos de la pieza para conservarlos al cambiar de escena.
+// Guarda una copia de los datos de la pieza para conservarlos al cambiar de escena — Carlos Lema.
 [Serializable]
 public sealed class PiezaInventario
 {
