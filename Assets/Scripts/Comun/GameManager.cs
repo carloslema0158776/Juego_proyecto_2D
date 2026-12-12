@@ -84,6 +84,11 @@ public sealed class GameManager : MonoBehaviour, IEstadoPartida
         objetos.Clear();
     }
 
+    public void RecuperarVidas()
+    {
+        Vidas = VidasIniciales;
+    }
+
     public void PerderVida()
     {
         Vidas--;

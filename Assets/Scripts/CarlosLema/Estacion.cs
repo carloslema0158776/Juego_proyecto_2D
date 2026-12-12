@@ -1,7 +1,5 @@
-using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 
 // Controla el recorrido, las fichas de puntos y la bobina de la Estación. Autor: Carlos Lema.
@@ -14,7 +12,7 @@ public sealed class Estacion : MonoBehaviour
     private const float DuracionPieza = .85f;
     private const float AlcanceBobina = 1.15f;
     private const float PausaDeDerrota = 1f;
-    private const int VidasIniciales = 3;
+
 
     [SerializeField] private Transform explorador;
     [SerializeField] private AudioEstacion sonidos;
@@ -42,7 +40,7 @@ public sealed class Estacion : MonoBehaviour
     private Vector3 puntoDeReaparicion;
     private SpriteRenderer banderinActivo;
     private float finAnimacion;
-    private int maxCorazones = VidasIniciales;
+
     private float reaparecerEn;
     private SpriteRenderer spriteExplorador;
     private float tiempoCaminar;
@@ -50,34 +48,24 @@ public sealed class Estacion : MonoBehaviour
     private Inventario inventario = new();
     private Estado estado;
     private Camera camara;
-    private int vidasLocales = VidasIniciales;
-    private int puntosLocales;
+    private GameManager gestor;
+    private GuardadoNivel guardado;
     private string aviso = "WASD o flechas para moverte · E junto a la bobina";
-    private Func<int> leerVidas;
-    private Action perderVida;
-    private Action<int> restaurarVidas;
-    private Action<int> sumarPuntos;
-    private Action<string> guardar;
-
-    private int Vidas => leerVidas?.Invoke() ?? vidasLocales;
-    private bool PuedeReaparecer => leerVidas == null || restaurarVidas != null;
-
-    // El GameManager puede pasar sus propias operaciones al entrar en la escena.
-    public void ConectarPartida(Inventario inventarioComun, Func<int> consultarVidas,
-        Action quitarVida, Action<int> agregarPuntos, Action<string> guardarAvance, Action<int> llenarVidas = null)
-    {
-        inventario = inventarioComun;
-        leerVidas = consultarVidas;
-        perderVida = quitarVida;
-        restaurarVidas = llenarVidas;
-        maxCorazones = Mathf.Max(maxCorazones, Vidas);
-        sumarPuntos = agregarPuntos;
-        guardar = guardarAvance;
-    }
 
     private void Start()
     {
+        gestor = GameManager.Instancia;
         puntoDeReaparicion = explorador.position;
+        guardado = gameObject.AddComponent<GuardadoNivel>();
+        guardado.Iniciar(explorador);
+        if (guardado.PuntoControl > 0 && guardado.PuntoControl <= banderines.Length)
+        {
+            banderinActivo = banderines[guardado.PuntoControl - 1];
+            banderinActivo.color = Color.white;
+            puntoDeReaparicion = banderinActivo.transform.position;
+        }
+        for (int i = 0; i < fichas.Length; i++)
+            fichas[i].enabled = !gestor.TieneObjeto($"ficha-estacion-{i + 1}");
         spriteExplorador = explorador.GetComponent<SpriteRenderer>();
         foreach (Sprite pose in new[] { reposo, pasoUno, pasoDos, alcanzarFicha, guardarFicha, celebrarPieza })
             pose.texture.filterMode = FilterMode.Point;
@@ -111,13 +99,11 @@ public sealed class Estacion : MonoBehaviour
                 break;
             case Estado.Derrota:
                 Animar(false, 0f);
-                if (PuedeReaparecer && Time.time >= reaparecerEn)
+                if (Time.time >= reaparecerEn)
                     Reaparecer();
                 break;
             case Estado.Completada:
                 Animar(false, 0f);
-                if (leerVidas == null && teclado?.rKey.wasPressedThisFrame == true)
-                    SceneManager.LoadScene(gameObject.scene.name);
                 break;
         }
     }
@@ -179,8 +165,9 @@ public sealed class Estacion : MonoBehaviour
 
     private void RecogerFichas()
     {
-        foreach (SpriteRenderer ficha in fichas)
+        for (int i = 0; i < fichas.Length; i++)
         {
+            SpriteRenderer ficha = fichas[i];
             if (!ficha.enabled)
                 continue;
 
@@ -188,7 +175,8 @@ public sealed class Estacion : MonoBehaviour
                 continue;
 
             ficha.enabled = false;
-            SumarPuntos(ValorFicha);
+            gestor.RegistrarObjeto($"ficha-estacion-{i + 1}", ValorFicha);
+            guardado.Guardar();
             sonidos?.Ficha();
             finAnimacion = Time.time + DuracionFicha;
         }
@@ -230,6 +218,8 @@ public sealed class Estacion : MonoBehaviour
             banderinActivo = banderin;
             banderinActivo.color = Color.white;
             puntoDeReaparicion = banderin.transform.position;
+            guardado.PuntoControl = System.Array.IndexOf(banderines, banderin) + 1;
+            guardado.Guardar();
             aviso = "Punto de control activado.";
             sonidos?.Banderin();
             return;
@@ -243,14 +233,13 @@ public sealed class Estacion : MonoBehaviour
             if (!trampa.Golpea(explorador.position))
                 continue;
 
-            if (perderVida != null)
-                perderVida();
-            else
-                vidasLocales--;
+            gestor.PerderVida();
+            if (gestor.Vidas > 0)
+                guardado.Guardar();
 
             sonidos?.Golpe();
             aviso = "Perdiste un corazón. Esquiva los pinchos.";
-            if (Vidas <= 0)
+            if (gestor.Vidas <= 0)
             {
                 estado = Estado.Derrota;
                 reaparecerEn = Time.time + PausaDeDerrota;
@@ -262,31 +251,20 @@ public sealed class Estacion : MonoBehaviour
 
     private void Reaparecer()
     {
-        if (leerVidas == null)
-            vidasLocales = VidasIniciales;
-        else
-            restaurarVidas(maxCorazones);
-
+        gestor.RecuperarVidas();
         explorador.position = puntoDeReaparicion;
         estado = Estado.Explorando;
+        guardado.Guardar();
         aviso = banderinActivo == null
             ? "Regresaste a la entrada con la vida llena."
             : "Regresaste al banderín con la vida llena.";
     }
 
-    private void SumarPuntos(int cantidad)
-    {
-        if (sumarPuntos != null)
-            sumarPuntos(cantidad);
-        else
-            puntosLocales += cantidad;
-    }
-
     private void RecogerPieza()
     {
         if (inventario.Agregar(pieza))
-            SumarPuntos(pieza.Puntos);
-
+            gestor.RegistrarObjeto(pieza.Id, pieza.Puntos);
+        guardado.MarcarVictoria(siguienteEscena);
         pieza.gameObject.SetActive(false);
         estado = Estado.RecogiendoPieza;
         finAnimacion = Time.time + DuracionPieza;
@@ -300,20 +278,13 @@ public sealed class Estacion : MonoBehaviour
         estado = Estado.Completada;
         finAnimacion = 0f;
         Animar(false, 0f);
-        if (!Application.CanStreamedLevelBeLoaded(siguienteEscena))
-        {
-            aviso = "Bobina recuperada. El túnel se conectará al integrar el proyecto.";
-            return;
-        }
-
-        guardar?.Invoke(siguienteEscena);
-        SceneManager.LoadScene(siguienteEscena);
+        guardado.Avanzar();
     }
 
     private void OnGUI()
     {
         string instruccion = estado == Estado.Derrota
-            ? (PuedeReaparecer ? "Te quedaste sin vidas. Reapareciendo…" : "Te quedaste sin vidas.")
+            ? "Te quedaste sin vidas. Reapareciendo…"
             : aviso;
         HUD.Instancia.Cabecera("ESTACIÓN SUBTERRÁNEA", TextoDeProgreso(), instruccion, corazonLleno, corazonVacio);
     }
@@ -324,8 +295,7 @@ public sealed class Estacion : MonoBehaviour
         {
             Estado.Explorando => "Encuentra la bobina al final del túnel",
             Estado.RecogiendoPieza => "Bobina en el inventario",
-            Estado.Completada => "Inventario · " + string.Join(", ", inventario.NombresOrdenados())
-                + (leerVidas == null ? "   ·   R para volver a jugar" : ""),
+            Estado.Completada => "Inventario · " + string.Join(", ", inventario.NombresOrdenados()),
             _ => "WASD / Flechas · Mover     E · Interactuar"
         };
     }
