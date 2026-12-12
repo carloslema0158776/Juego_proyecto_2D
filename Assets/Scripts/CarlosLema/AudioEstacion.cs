@@ -10,10 +10,8 @@ public sealed class AudioEstacion : MonoBehaviour
     [SerializeField] private AudioClip golpe;
     [SerializeField] private AudioClip banderin;
     [SerializeField] private AudioClip bobina;
-    [SerializeField] private TextAsset creditos;
 
     private float siguientePaso;
-    private bool mostrarCreditos;
 
     private void Start()
     {
@@ -33,21 +31,4 @@ public sealed class AudioEstacion : MonoBehaviour
     public void Golpe() => efectos.PlayOneShot(golpe, .80f);
     public void Banderin() => efectos.PlayOneShot(banderin, .64f);
     public void Bobina() => efectos.PlayOneShot(bobina, .74f);
-
-    private void OnGUI()
-    {
-        float x = Screen.width - 146f;
-        float y = Screen.height - 36f;
-        if (GUI.Button(new Rect(x, y, 132f, 24f), "Créditos de audio"))
-            mostrarCreditos = !mostrarCreditos;
-
-        if (!mostrarCreditos)
-            return;
-
-        float ancho = Mathf.Min(370f, Screen.width - 28f);
-        var panel = new Rect(Screen.width - ancho - 14f, y - 105f, ancho, 96f);
-        GUI.Box(panel, "Audio de la Estación");
-        var texto = new GUIStyle(GUI.skin.label) { wordWrap = true };
-        GUI.Label(new Rect(panel.x + 10f, panel.y + 24f, ancho - 20f, 65f), creditos.text, texto);
-    }
 }
