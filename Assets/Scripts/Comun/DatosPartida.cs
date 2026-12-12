@@ -12,6 +12,12 @@ public sealed class DatosPartida
     public float segundos;
     public List<string> objetos;
     public int refugioTunel;
+    public int puntoControl;
+    public bool hayPosicion;
+    public float x;
+    public float y;
+    public int plataforma;
+    public float avancePlataforma;
 
     public DatosPartida(string nivel, int vidas, int puntaje, float segundos, List<string> objetos)
     {

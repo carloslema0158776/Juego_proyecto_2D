@@ -103,6 +103,13 @@ public static class GuardadoPartida
                 return false;
         }
 
+        if (datos.nivel != "Puente" && datos.nivel != "Estacion" &&
+            datos.nivel != "Tunel" && datos.nivel != "Final")
+            return false;
+        if (datos.hayPosicion && (!float.IsFinite(datos.x) || !float.IsFinite(datos.y) ||
+            !float.IsFinite(datos.avancePlataforma) || datos.puntoControl < 0 || datos.plataforma < 0))
+            return false;
+
         if (!Application.CanStreamedLevelBeLoaded(datos.nivel))
         {
             mensaje = "La escena del guardado no está incluida en la compilación.";

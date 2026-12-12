@@ -16,7 +16,7 @@ public sealed class MenuPrincipal : MonoBehaviour
         var audio = gameObject.AddComponent<AudioFaro>();
         audio.Ambiente(new float[] { 1, 1.25f, 1.5f, 1.125f, 0.75f, 1, 1.25f, 1.125f }, 0.68f);
         paisaje = PaisajeFaro.Crear(false);
-        estado = PartidaDemostracion.Obtener(gameObject.scene.name, 3);
+        estado = GameManager.Instancia;
     }
 
     private void Jugar(string nivel)
@@ -55,7 +55,9 @@ public sealed class MenuPrincipal : MonoBehaviour
             GuardadoPartida.Continuar(estado.Restaurar, out aviso);
         if (GUI.Button(new Rect(419, 434, 151, 39), "Créditos")) creditos = true;
         if (GUI.Button(new Rect(579, 434, 151, 39), "Salir")) Application.Quit();
-        if (!string.IsNullOrEmpty(aviso))
+        if (string.IsNullOrEmpty(aviso))
+            PaisajeFaro.Texto(new Rect(240, 483, 530, 30), "Esc para guardar y volver al menú durante la partida", 16, Color.white);
+        else
         {
             PaisajeFaro.Caja(new Rect(80, 482, 800, 42), new Color32(26, 39, 58, 245));
             PaisajeFaro.Texto(new Rect(100, 486, 765, 34), aviso, 19, Color.white);

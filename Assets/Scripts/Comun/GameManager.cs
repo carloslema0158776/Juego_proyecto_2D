@@ -9,6 +9,7 @@ public sealed class GameManager : MonoBehaviour, IEstadoPartida
     private const int VidasIniciales = 3;
     private static readonly List<string> EscenasDeJuego = new List<string> { "Puente", "Estacion", "Tunel" };
 
+    private DatosPartida progreso;
     private int vidas;
     private int puntaje;
     private float segundos;
@@ -76,6 +77,7 @@ public sealed class GameManager : MonoBehaviour, IEstadoPartida
 
     public void NuevaPartida()
     {
+        progreso = null;
         Vidas = VidasIniciales;
         Puntaje = 0;
         segundos = 0;
@@ -116,10 +118,19 @@ public sealed class GameManager : MonoBehaviour, IEstadoPartida
     // Repone el estado leído del guardado (botón Continuar) o de una partida nueva (botón Jugar).
     public void Restaurar(DatosPartida datos)
     {
+        progreso = datos;
         Vidas = datos.vidas;
         Puntaje = datos.puntaje;
         segundos = datos.segundos;
         objetos.Clear();
         objetos.AddRange(datos.objetos);
+    }
+
+    // Solo la escena reanudada recibe la posición guardada.
+    public DatosPartida TomarProgreso(string nivel)
+    {
+        DatosPartida datos = progreso;
+        progreso = null;
+        return datos != null && datos.nivel == nivel ? datos : null;
     }
 }
