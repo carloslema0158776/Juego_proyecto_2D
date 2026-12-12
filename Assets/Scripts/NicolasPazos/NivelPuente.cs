@@ -20,6 +20,8 @@ public sealed class NivelPuente : MonoBehaviour
     [SerializeField] private Texture2D explorador = null;
     [SerializeField] private Texture2D exploradorPaso = null;
     [SerializeField] private Material materialSinLuz = null;
+    [SerializeField] private Sprite corazonLleno = null;
+    [SerializeField] private Sprite corazonVacio = null;
     [SerializeField] private float velocidad = 3.5f;
     [SerializeField] private string siguienteEscena = "Estacion";
     [SerializeField] private string escenaMenu = "MenuPrincipal";
@@ -30,6 +32,7 @@ public sealed class NivelPuente : MonoBehaviour
     private readonly List<Vector2> puntosDeControl = new List<Vector2>();
 
     private GameManager gestor;
+    private HUD hud;
     private AudioFaro audioFaro;
     private Camera camara;
     private Sprite cuadrado;
@@ -50,6 +53,8 @@ public sealed class NivelPuente : MonoBehaviour
     private void Start()
     {
         gestor = GameManager.Instancia;
+        hud = gestor.GetComponent<HUD>();
+        hud.Mostrar(corazonLleno, corazonVacio);
         audioFaro = gameObject.AddComponent<AudioFaro>();
         audioFaro.Ambiente(new float[] { 1f, 1.2f, 1.5f, 1.2f }, 0.9f);
 
@@ -60,7 +65,13 @@ public sealed class NivelPuente : MonoBehaviour
         CrearCamara();
         ConstruirNivel();
         CrearJugador();
-        aviso = "WASD o flechas. Súbete a las plataformas para cruzar la quebrada.";
+        aviso = "WASD o flechas para moverte · Súbete a las plataformas";
+    }
+
+    private void OnDestroy()
+    {
+        if (hud != null)
+            hud.Ocultar();
     }
 
     // ---------- Construcción del nivel ----------
@@ -313,12 +324,19 @@ public sealed class NivelPuente : MonoBehaviour
 
     private void OnGUI()
     {
-        Panel(new Rect(20, 18, 390, 80));
-        Texto(new Rect(35, 27, 370, 32), "PUENTE DE LA QUEBRADA", 24, ColorDorado);
-        Texto(new Rect(35, 60, 370, 24), "Recoge la pieza dorada al final del puente", 16, Color.white);
+        // Mismo panel que los demás niveles: título, objetivo y controles. Los corazones los dibuja el HUD.
+        var panel = new Rect(18, 14, Screen.width - 36, 82);
+        GUI.color = new Color(0.06f, 0.10f, 0.16f, 0.95f);
+        GUI.DrawTexture(panel, Texture2D.whiteTexture);
+        GUI.color = new Color(0.48f, 0.84f, 1f);
+        GUI.DrawTexture(new Rect(panel.x, panel.y, 3, panel.height), Texture2D.whiteTexture);
+        GUI.color = Color.white;
 
-        Panel(new Rect(20, Screen.height - 64, Screen.width - 40, 46));
-        Texto(new Rect(35, Screen.height - 56, Screen.width - 70, 30), aviso, 18, Color.white);
+        var titulo = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
+        GUI.Label(new Rect(30, 19, panel.width - 24, 28), "PUENTE DE LA QUEBRADA", titulo);
+        string objetivo = completado ? "Pieza del puente en el inventario" : "Cruza la quebrada y recoge la pieza dorada";
+        GUI.Label(new Rect(30, 47, panel.width - 24, 22), objetivo);
+        GUI.Label(new Rect(30, 68, panel.width - 24, 22), aviso);
 
         if (!Derrota)
             return;
