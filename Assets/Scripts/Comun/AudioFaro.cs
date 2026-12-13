@@ -16,8 +16,18 @@ public sealed class AudioFaro : MonoBehaviour
     {
         efectos = gameObject.AddComponent<AudioSource>();
         musica = gameObject.AddComponent<AudioSource>();
-        tono = CrearClip(false);
-        roce = CrearClip(true);
+    }
+
+    // Si Unity descarga un sonido generado, se reconstruye al volver a usarlo.
+    private AudioClip ObtenerClip(bool ruido)
+    {
+        if (ruido)
+        {
+            if (roce == null) roce = CrearClip(true);
+            return roce;
+        }
+        if (tono == null) tono = CrearClip(false);
+        return tono;
     }
 
     private AudioClip CrearClip(bool ruido)
@@ -50,14 +60,14 @@ public sealed class AudioFaro : MonoBehaviour
     {
         if (melodia == null || Time.unscaledTime < siguienteNota) return;
         musica.pitch = melodia[compas++ % melodia.Length];
-        musica.PlayOneShot(tono, 0.19f);
+        musica.PlayOneShot(ObtenerClip(false), 0.19f);
         siguienteNota = Time.unscaledTime + intervalo;
     }
 
-    public void Paso() => Sonar(roce, 0.72f, 0.22f);
-    public void Motor(float volumen) => Sonar(roce, 1.8f, volumen);
-    public void Moneda() => Sonar(tono, 2.4f, 0.75f);
-    public void Alarma() => Sonar(tono, 0.52f, 0.65f);
+    public void Paso() => Sonar(ObtenerClip(true), 0.72f, 0.22f);
+    public void Motor(float volumen) => Sonar(ObtenerClip(true), 1.8f, volumen);
+    public void Moneda() => Sonar(ObtenerClip(false), 2.4f, 0.75f);
+    public void Alarma() => Sonar(ObtenerClip(false), 0.52f, 0.65f);
 
     private void Sonar(AudioClip clip, float altura, float volumen)
     {
