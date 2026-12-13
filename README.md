@@ -2,14 +2,20 @@
 
 Reparto inicial del 9 de diciembre de 2026. Registrar con fecha cualquier cambio de responsable.
 
-**Propuesta de juego — El faro de la quebrada.** Un explorador recupera tres piezas para encender un faro. El recorrido es Menú principal → Puente → Estación → Túnel → Escena final. Confirmar en clase que la temática sea distinta a la de los demás grupos.
+**Aventura — El faro de la quebrada.** Un explorador recupera tres piezas para encender un faro. El recorrido es Menú principal → Puente → Estación → Túnel → Escena final. Confirmar en clase que la temática sea distinta a la de los demás grupos.
+
+## Cómo jugar
+
+Abre `Assets/Scenes/MenuPrincipal.unity` en Unity 6000.6.8f1 y pulsa Play. En Windows, extrae todo el ZIP y abre `Aventura.exe`. Para jugar las cinco pantallas, elige **Puente**. Muévete con WASD o las flechas. En Estación, pulsa **E** junto a la bobina. En Túnel, recoge la lente dorada y entra al portal turquesa.
+
+Pulsa **Esc** para guardar y regresar al menú. Con **Continuar** vuelves al nivel y a la posición guardados con tus vidas, puntos, objetos y tiempo. Elegir otra tarjeta reemplaza la única partida guardada.
 
 ## Reparto de los tres integrantes
 
 | Integrante | Escena y autoría individual | Código compartido |
 | --- | --- | --- |
 | A — Nicolas Pazos | **Puente.** Cruzar usando plataformas móviles y recoger la primera pieza. Las caídas cuestan vidas. Derrota al agotarlas. Clases propuestas: Plataforma, PlataformaHorizontal y PlataformaVertical. Estados: Espera, Traslado y Regreso. Corrutina para la pausa entre recorridos. | **GameManager y HUD (5).** Un gestor con DontDestroyOnLoad conserva vidas, puntaje, tiempo y objetos. Emite eventos con event Action. El HUD común muestra vidas y puntaje, se suscribe en OnEnable, se desuscribe en OnDisable y muestra los valores actuales al activarse. |
-| B — Carlos Lema | **Estación.** Activar tres interruptores en orden para liberar la segunda pieza. Una pulsación incorrecta cuesta una vida y reinicia la secuencia. Derrota al agotarse las vidas. Clases propuestas: Interruptor, InterruptorEnclavado e InterruptorMomentaneo. Estados: Esperando, SecuenciaEnCurso y Resuelta. Corrutina para la ventana del interruptor momentáneo. | **Interfaz, colecciones y LINQ (3 y 7).** Define IRecolectable. Cada autor la implementa en la clase que representa la pieza de su escena. Mantiene el inventario común con List<T> y una consulta LINQ con lambda, por ejemplo OrderBy para mostrar los objetos por nivel en el resumen final. |
+| B — Carlos Lema | **Estación.** Esquivar pinchos fijos y retráctiles para recuperar la bobina. Cada contacto con pinchos activos cuesta un corazón. Derrota al agotarlos. Clases Trampa, PinchosFijos y PinchosRetractiles. Los retráctiles usan una propiedad validada, los estados Ocultos, Avisando y Activos, y una corrutina para alternar entre ellos. | **Interfaz, colecciones y LINQ (3 y 7).** Define IRecolectable. Cada autor la implementa en la clase que representa la pieza de su escena. Mantiene el inventario común con List<T> y una consulta LINQ con lambda, por ejemplo OrderBy para mostrar los objetos por nivel en el resumen final. |
 | C — Christian Guerrero | **Túnel.** Avanzar entre focos de vigilancia y recoger la última pieza. Cada detección cuesta una vida y devuelve al jugador al último punto seguro. Derrota al agotarse las vidas. Clases propuestas: Foco, FocoFijo y FocoGiratorio. Estados: Vigilando, Alerta y Enfriamiento. Corrutina para gestionar el enfriamiento tras una detección. | **Guardado JSON y excepciones (8).** Guarda el nivel de reanudación, vidas, puntaje, tiempo y objetos con JsonUtility y File. Captura errores con try/catch, valida los datos cargados y permite iniciar una partida si el archivo falta o está dañado. El botón Continuar carga un guardado válido incluso tras cerrar y volver a abrir el juego. |
 
 ### Lo que cada autor debe entregar en su escena

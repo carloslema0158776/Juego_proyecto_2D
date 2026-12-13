@@ -1,0 +1,302 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
+
+// Controla el recorrido, las fichas de puntos y la bobina de la Estación. Autor: Carlos Lema.
+public sealed class Estacion : MonoBehaviour
+{
+    private enum Estado { Explorando, RecogiendoPieza, Derrota, Completada }
+
+    private const float DuracionFicha = .34f;
+    private const int ValorFicha = 10;
+    private const float DuracionPieza = .85f;
+    private const float AlcanceBobina = 1.15f;
+    private const float PausaDeDerrota = 1f;
+
+
+    [SerializeField] private Transform explorador;
+    [SerializeField] private AudioEstacion sonidos;
+    [SerializeField] private PiezaEstacion pieza;
+    [SerializeField] private string siguienteEscena = "Tunel";
+    [SerializeField] private float velocidad = 2.8f;
+
+    [SerializeField] private Sprite reposo;
+    [SerializeField] private Sprite pasoUno;
+    [SerializeField] private Sprite pasoDos;
+    [FormerlySerializedAs("alcanzarMoneda")]
+    [SerializeField] private Sprite alcanzarFicha;
+    [FormerlySerializedAs("guardarMoneda")]
+    [SerializeField] private Sprite guardarFicha;
+    [SerializeField] private Sprite celebrarPieza;
+
+    [SerializeField] private Trampa[] trampas;
+    [SerializeField] private SpriteRenderer[] banderines;
+    [SerializeField] private Sprite corazonLleno;
+    [SerializeField] private Sprite corazonVacio;
+
+    [FormerlySerializedAs("monedas")]
+    [SerializeField] private SpriteRenderer[] fichas;
+
+    private Vector3 puntoDeReaparicion;
+    private SpriteRenderer banderinActivo;
+    private float finAnimacion;
+
+    private float reaparecerEn;
+    private SpriteRenderer spriteExplorador;
+    private float tiempoCaminar;
+
+    private Inventario inventario = new();
+    private Estado estado;
+    private Camera camara;
+    private GameManager gestor;
+    private GuardadoNivel guardado;
+    private string aviso = "WASD o flechas para moverte · E junto a la bobina";
+
+    private void Start()
+    {
+        gestor = GameManager.Instancia;
+        puntoDeReaparicion = explorador.position;
+        guardado = gameObject.AddComponent<GuardadoNivel>();
+        guardado.Iniciar(explorador);
+        if (guardado.PuntoControl > 0 && guardado.PuntoControl <= banderines.Length)
+        {
+            banderinActivo = banderines[guardado.PuntoControl - 1];
+            banderinActivo.color = Color.white;
+            puntoDeReaparicion = banderinActivo.transform.position;
+        }
+        for (int i = 0; i < fichas.Length; i++)
+            fichas[i].enabled = !gestor.TieneObjeto($"ficha-estacion-{i + 1}");
+        spriteExplorador = explorador.GetComponent<SpriteRenderer>();
+        foreach (Sprite pose in new[] { reposo, pasoUno, pasoDos, alcanzarFicha, guardarFicha, celebrarPieza })
+            pose.texture.filterMode = FilterMode.Point;
+        camara = Camera.main;
+        if (camara != null)
+            camara.orthographicSize = 6.3f;
+        LateUpdate();
+    }
+
+    private void Update()
+    {
+        AnimarFichas(Time.timeSinceLevelLoad);
+        Keyboard teclado = Keyboard.current;
+        switch (estado)
+        {
+            case Estado.Explorando:
+                if (teclado == null)
+                    return;
+
+                Mover(teclado);
+                ActivarPuntoDeControl();
+                RevisarTrampas();
+                if (estado == Estado.Explorando && teclado.eKey.wasPressedThisFrame
+                    && DistanciaCuadrada(pieza.transform) <= AlcanceBobina * AlcanceBobina)
+                    RecogerPieza();
+                break;
+            case Estado.RecogiendoPieza:
+                Animar(false, 0f);
+                if (Time.time >= finAnimacion)
+                    TerminarNivel();
+                break;
+            case Estado.Derrota:
+                Animar(false, 0f);
+                if (Time.time >= reaparecerEn)
+                    Reaparecer();
+                break;
+            case Estado.Completada:
+                Animar(false, 0f);
+                break;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (camara == null)
+            return;
+
+        Vector3 posicion = explorador.position;
+        camara.transform.position = new Vector3(posicion.x, posicion.y + 1f, camara.transform.position.z);
+    }
+
+    private void Mover(Keyboard teclado)
+    {
+        float horizontal = (teclado.dKey.isPressed || teclado.rightArrowKey.isPressed ? 1 : 0)
+            - (teclado.aKey.isPressed || teclado.leftArrowKey.isPressed ? 1 : 0);
+        float vertical = (teclado.wKey.isPressed || teclado.upArrowKey.isPressed ? 1 : 0)
+            - (teclado.sKey.isPressed || teclado.downArrowKey.isPressed ? 1 : 0);
+        Vector2 direccion = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
+        Vector2 origen = explorador.position;
+        Vector2 avance = direccion * velocidad * Time.deltaTime;
+        Vector2 posicion = Avanzar(origen, Vector2.right * avance.x);
+        posicion = Avanzar(posicion, Vector2.up * avance.y);
+        explorador.position = posicion;
+        RecogerFichas();
+        bool caminando = (posicion - origen).sqrMagnitude > 0.000001f;
+        sonidos?.Caminar(caminando);
+        Animar(caminando, horizontal);
+    }
+
+    private Vector2 Avanzar(Vector2 origen, Vector2 avance)
+    {
+        float distancia = avance.magnitude;
+        if (distancia == 0f)
+            return origen;
+
+        RaycastHit2D contacto = Physics2D.CircleCast(origen, .26f, avance / distancia, distancia);
+        if (contacto.collider != null)
+            distancia = Mathf.Max(0f, contacto.distance - .015f);
+
+        return origen + avance.normalized * distancia;
+    }
+
+    private void AnimarFichas(float segundos)
+    {
+        for (int i = 0; i < fichas.Length; i++)
+        {
+            SpriteRenderer ficha = fichas[i];
+            if (!ficha.enabled)
+                continue;
+
+            Vector3 escala = ficha.transform.localScale;
+            float giro = Mathf.Abs(Mathf.Cos(segundos * 5.5f + i * .6f));
+            escala.x = escala.y * Mathf.Lerp(.18f, 1f, giro);
+            ficha.transform.localScale = escala;
+        }
+    }
+
+    private void RecogerFichas()
+    {
+        for (int i = 0; i < fichas.Length; i++)
+        {
+            SpriteRenderer ficha = fichas[i];
+            if (!ficha.enabled)
+                continue;
+
+            if (DistanciaCuadrada(ficha.transform) > .48f * .48f)
+                continue;
+
+            ficha.enabled = false;
+            gestor.RegistrarObjeto($"ficha-estacion-{i + 1}", ValorFicha);
+            guardado.Guardar();
+            sonidos?.Ficha();
+            finAnimacion = Time.time + DuracionFicha;
+        }
+    }
+
+    private void Animar(bool caminando, float horizontal)
+    {
+        if (horizontal != 0f)
+            spriteExplorador.flipX = horizontal < 0f;
+
+        tiempoCaminar = caminando ? tiempoCaminar + Time.deltaTime : 0f;
+        float restante = finAnimacion - Time.time;
+        if (estado == Estado.RecogiendoPieza)
+            spriteExplorador.sprite = restante > DuracionPieza - .30f ? guardarFicha : celebrarPieza;
+        else if (restante > 0f)
+            spriteExplorador.sprite = restante > DuracionFicha * .5f ? alcanzarFicha : guardarFicha;
+        else if (caminando)
+            spriteExplorador.sprite = Mathf.FloorToInt(tiempoCaminar * 9f) % 2 == 0 ? pasoUno : pasoDos;
+        else
+            spriteExplorador.sprite = reposo;
+    }
+
+    private float DistanciaCuadrada(Transform objeto)
+    {
+        Vector2 distancia = explorador.position - objeto.position;
+        return distancia.sqrMagnitude;
+    }
+
+    private void ActivarPuntoDeControl()
+    {
+        foreach (SpriteRenderer banderin in banderines)
+        {
+            if (banderin == banderinActivo || DistanciaCuadrada(banderin.transform) > 1.7f * 1.7f)
+                continue;
+
+            if (banderinActivo != null)
+                banderinActivo.color = new Color(.62f, .62f, .62f);
+
+            banderinActivo = banderin;
+            banderinActivo.color = Color.white;
+            puntoDeReaparicion = banderin.transform.position;
+            guardado.PuntoControl = System.Array.IndexOf(banderines, banderin) + 1;
+            guardado.Guardar();
+            aviso = "Punto de control activado.";
+            sonidos?.Banderin();
+            return;
+        }
+    }
+
+    private void RevisarTrampas()
+    {
+        foreach (Trampa trampa in trampas)
+        {
+            if (!trampa.Golpea(explorador.position))
+                continue;
+
+            gestor.PerderVida();
+            if (gestor.Vidas > 0)
+                guardado.Guardar();
+
+            sonidos?.Golpe();
+            aviso = "Perdiste un corazón. Esquiva los pinchos.";
+            if (gestor.Vidas <= 0)
+            {
+                estado = Estado.Derrota;
+                reaparecerEn = Time.time + PausaDeDerrota;
+                finAnimacion = 0f;
+            }
+            return;
+        }
+    }
+
+    private void Reaparecer()
+    {
+        gestor.RecuperarVidas();
+        explorador.position = puntoDeReaparicion;
+        estado = Estado.Explorando;
+        guardado.Guardar();
+        aviso = banderinActivo == null
+            ? "Regresaste a la entrada con la vida llena."
+            : "Regresaste al banderín con la vida llena.";
+    }
+
+    private void RecogerPieza()
+    {
+        if (inventario.Agregar(pieza))
+            gestor.RegistrarObjeto(pieza.Id, pieza.Puntos);
+        guardado.MarcarVictoria(siguienteEscena);
+        pieza.gameObject.SetActive(false);
+        estado = Estado.RecogiendoPieza;
+        finAnimacion = Time.time + DuracionPieza;
+        sonidos?.Bobina();
+        aviso = "¡Bobina recuperada!";
+        Animar(false, 0f);
+    }
+
+    private void TerminarNivel()
+    {
+        estado = Estado.Completada;
+        finAnimacion = 0f;
+        Animar(false, 0f);
+        guardado.Avanzar();
+    }
+
+    private void OnGUI()
+    {
+        string instruccion = estado == Estado.Derrota
+            ? "Te quedaste sin vidas. Reapareciendo…"
+            : aviso;
+        HUD.Instancia.Cabecera("ESTACIÓN SUBTERRÁNEA", TextoDeProgreso(), instruccion, corazonLleno, corazonVacio);
+    }
+
+    private string TextoDeProgreso()
+    {
+        return estado switch
+        {
+            Estado.Explorando => "Encuentra la bobina al final del túnel",
+            Estado.RecogiendoPieza => "Bobina en el inventario",
+            Estado.Completada => "Inventario · " + string.Join(", ", inventario.NombresOrdenados()),
+            _ => "WASD / Flechas · Mover     E · Interactuar"
+        };
+    }
+}
